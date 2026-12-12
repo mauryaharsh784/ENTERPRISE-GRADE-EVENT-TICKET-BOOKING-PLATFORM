@@ -231,3 +231,5 @@ To preview the light-theme UI locally after running `npm run seed`, start both s
 - **How Test Cases Were Verified**: Every backend module followed `RED -> GREEN -> REFACTOR` execution against a real persistent MongoDB instance (`eventify_test`), and frontend workflows were verified via Vitest + React Testing Library plus a full Vite production build (`npm run build`).
 - **Personal Reflection**: Using strict TDD first kept the AI-assisted implementation focused on real edge cases (race conditions, double-cancellation seat restoration, signature tampering, and role escalation) rather than superficial boilerplate.
 - **Conversation History Reminder**: Export the complete, raw AI conversation transcript(s) into the [`prompts/`](prompts/README.md) directory before final submission.
+#   E N T E R P R I S E - G R A D E - E V E N T - T I C K E T - B O O K I N G - P L A T F O R M  
+ 
