@@ -178,8 +178,8 @@ npm test
 npm run test:coverage
 ```
 **Observed Test Results**:
-- **8 / 8 suites passed, 39 / 39 tests passed** (`health`, `auth`, `categories`, `events`, `bookings`, `payments`, `tickets`, `platform`).
-- **Measured Coverage (`jest --coverage`)**: `68.26%` Statements | `49.53%` Branches | `69.29%` Functions | `69.44%` Lines (`src/models` 98.88%, `src/validators` 95.65%, `pdf.service.js` 100%, `ticket.service.js` 82.69%).
+- **8 / 8 suites passed, 40 / 40 tests passed** (`health`, `auth`, `categories`, `events`, `bookings`, `payments`, `tickets`, `platform`).
+- **Measured Coverage (`jest --coverage`)**: `68.43%` Statements | `49.84%` Branches | `69.68%` Functions | `69.60%` Lines (`src/models` 98.88%, `src/validators` 95.65%, `pdf.service.js` 100%, `ticket.service.js` 82.69%).
 
 ### Frontend (Vitest + React Testing Library)
 ```bash
@@ -188,8 +188,8 @@ npm test
 npm run test:coverage
 ```
 **Observed Test Results**:
-- **5 / 5 test files passed, 11 / 11 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`).
-- **Measured Coverage (`vitest --coverage`)**: `39.69%` Statements | `67.71%` Branches | `25.49%` Functions | `39.69%` Lines (`ProtectedRoute.jsx` 100%, `EventCard.jsx` 100%, `ExploreEventsPage.jsx` 88.66%, `HomePage.jsx` 81.25%).
+- **8 / 8 test files passed, 23 / 23 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`).
+- **Measured Coverage (`vitest --coverage`)**: `44.31%` Statements | `70.25%` Branches | `30.57%` Functions | `44.31%` Lines (`ProtectedRoute.jsx` 100%, `EventCard.jsx` 94.84%, `ExploreEventsPage.jsx` 91.54%, `HomePage.jsx` 80.43%).
 
 ---
 
