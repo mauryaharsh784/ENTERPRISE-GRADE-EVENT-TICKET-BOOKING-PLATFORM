@@ -188,7 +188,7 @@ npm test
 npm run test:coverage
 ```
 **Observed Test Results**:
-- **9 / 9 test files passed, 29 / 29 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`, `uiPolishRegression`).
+- **9 / 9 test files passed, 30 / 30 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`, `uiPolishRegression`).
 - *Earlier baseline coverage (`vitest --coverage` on 23 tests before UI polish additions)*: `44.31%` Statements | `70.25%` Branches | `30.57%` Functions | `44.31%` Lines (`ProtectedRoute.jsx` 100%, `EventCard.jsx` 94.84%, `ExploreEventsPage.jsx` 91.54%, `HomePage.jsx` 80.43%).
 
 ---

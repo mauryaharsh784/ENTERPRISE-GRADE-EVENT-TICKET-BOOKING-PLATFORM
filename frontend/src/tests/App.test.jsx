@@ -11,7 +11,9 @@ vi.mock('../api/services', async () => {
     eventsApi: {
       ...actual.eventsApi,
       featured: vi.fn().mockResolvedValue({ data: [] }),
-      trending: vi.fn().mockResolvedValue({ data: [] })
+      trending: vi.fn().mockResolvedValue({ data: [] }),
+      search: vi.fn().mockResolvedValue({ data: [] }),
+      stats: vi.fn().mockResolvedValue({ data: null })
     }
   };
 });
@@ -19,6 +21,7 @@ vi.mock('../api/services', async () => {
 describe('App Homepage smoke test', () => {
   it('renders Eventify brand and hero search', async () => {
     renderWithProviders(<AppRoutes />, { route: '/' });
-    expect(await screen.findByRole('heading', { name: /discover unforgettable live events/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /life happens live/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/search events/i)).toBeInTheDocument();
   });
 });
