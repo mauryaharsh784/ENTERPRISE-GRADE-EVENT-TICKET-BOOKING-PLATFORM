@@ -28,7 +28,7 @@ describe('Authentication Forms & Validation', () => {
     const user = userEvent.setup();
     renderWithProviders(<AppRoutes />, { route: '/login' });
 
-    await user.click(screen.getByRole('button', { name: /sign in/i }));
+    await user.click(await screen.findByRole('button', { name: /sign in/i }));
 
     expect(await screen.findByText(/enter a valid email address/i)).toBeInTheDocument();
     expect(await screen.findByText(/password is required/i)).toBeInTheDocument();
@@ -46,9 +46,9 @@ describe('Authentication Forms & Validation', () => {
 
     renderWithProviders(<AppRoutes />, { route: '/login' });
 
-    await user.type(screen.getByLabelText(/email address/i), 'aarav@example.com');
+    await user.type(await screen.findByLabelText(/email address/i), 'aarav@example.com');
     await user.type(screen.getByLabelText(/password/i), 'StrongPass!123');
-    await user.click(screen.getByRole('button', { name: /sign in/i }));
+    await user.click(await screen.findByRole('button', { name: /sign in/i }));
 
     await waitFor(() => {
       expect(authApi.login).toHaveBeenCalledWith({
@@ -62,8 +62,8 @@ describe('Authentication Forms & Validation', () => {
     const user = userEvent.setup();
     renderWithProviders(<AppRoutes />, { route: '/register' });
 
-    await user.type(screen.getByLabelText(/full name/i), 'Aarav Sharma');
-    await user.type(screen.getByLabelText(/email address/i), 'aarav@example.com');
+    await user.type(await screen.findByLabelText(/full name/i), 'Aarav Sharma');
+    await user.type(await screen.findByLabelText(/email address/i), 'aarav@example.com');
     await user.type(screen.getByLabelText(/^password$/i), 'weak');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 

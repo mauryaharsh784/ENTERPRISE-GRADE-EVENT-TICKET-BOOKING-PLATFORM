@@ -1,7 +1,6 @@
 import { screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import { AppRoutes } from '../App';
-import { categoriesApi, eventsApi } from '../api/services';
 import { renderWithProviders } from './testUtils';
 
 vi.mock('../api/services', async () => {

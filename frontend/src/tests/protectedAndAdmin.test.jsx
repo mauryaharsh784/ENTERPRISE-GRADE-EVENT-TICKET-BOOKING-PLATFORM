@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { AppRoutes } from '../App';
-import { authApi, bookingsApi, categoriesApi, notificationsApi, ticketsApi, wishlistApi } from '../api/services';
+import { authApi, categoriesApi } from '../api/services';
 import { renderWithProviders } from './testUtils';
 
 vi.mock('../api/services', async () => {

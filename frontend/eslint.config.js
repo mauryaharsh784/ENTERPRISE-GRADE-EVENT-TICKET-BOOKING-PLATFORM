@@ -1,10 +1,17 @@
+import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
   {
     files: ['src/**/*.{js,jsx}'],
     plugins: {
+      react,
       'react-hooks': reactHooks
+    },
+    settings: {
+      react: {
+        version: 'detect'
+      }
     },
     languageOptions: {
       ecmaVersion: 2024,
@@ -31,6 +38,8 @@ export default [
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      'react/jsx-uses-vars': 'error',
+      'react/jsx-uses-react': 'off',
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }]
     }
   }
