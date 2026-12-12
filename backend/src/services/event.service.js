@@ -71,6 +71,25 @@ export async function listAndSearchEvents(query = {}) {
     filter.startDate = { $gte: now };
   }
 
+  if (query.weekend === 'true' && !query.startDate && !query.endDate) {
+    const day = now.getDay(); // 0=Sun..6=Sat
+    const daysUntilFri = day === 0 ? 0 : day === 5 || day === 6 ? 0 : 5 - day;
+    const weekendStart =
+      day === 0 || day === 6
+        ? now
+        : (() => {
+            const fri = new Date(now);
+            fri.setDate(now.getDate() + daysUntilFri);
+            fri.setHours(17, 0, 0, 0);
+            return fri > now ? fri : now;
+          })();
+    const daysUntilSun = day === 0 ? 0 : 7 - day;
+    const weekendEnd = new Date(now);
+    weekendEnd.setDate(now.getDate() + daysUntilSun);
+    weekendEnd.setHours(23, 59, 59, 999);
+    filter.startDate = { $gte: weekendStart, $lte: weekendEnd };
+  }
+
   if (query.startDate || query.endDate) {
     filter.startDate = {};
     if (query.startDate) {
@@ -112,7 +131,11 @@ export async function listAndSearchEvents(query = {}) {
     });
   }
 
-  if (query.minPrice !== undefined || query.maxPrice !== undefined) {
+  if (query.pricing === 'free') {
+    filter.ticketPrice = 0;
+  } else if (query.pricing === 'paid') {
+    filter.ticketPrice = { $gt: 0 };
+  } else if (query.minPrice !== undefined || query.maxPrice !== undefined) {
     filter.ticketPrice = {};
     if (query.minPrice !== undefined && query.minPrice !== '') {
       filter.ticketPrice.$gte = Number(query.minPrice);
@@ -193,6 +216,31 @@ export async function listAndSearchEvents(query = {}) {
   return {
     events,
     meta: buildPaginationMeta({ page, limit, total })
+  };
+}
+
+export async function getPublicDiscoveryStats() {
+  const now = new Date();
+  const baseFilter = { status: EVENT_STATUS.PUBLISHED, startDate: { $gte: now } };
+
+  const [upcomingEvents, activeCategories, cityCounts] = await Promise.all([
+    Event.countDocuments(baseFilter),
+    Category.countDocuments({ isActive: true }),
+    Event.aggregate([
+      { $match: baseFilter },
+      { $group: { _id: '$city', count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } }
+    ])
+  ]);
+
+  return {
+    upcomingEvents,
+    activeCategories,
+    citiesCount: cityCounts.length,
+    topCities: cityCounts.slice(0, 10).map((item) => ({
+      city: item._id,
+      count: item.count
+    }))
   };
 }
 

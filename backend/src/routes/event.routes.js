@@ -24,6 +24,7 @@ const reviewSchema = z.object({
 const router = Router();
 
 // IMPORTANT: Static routes MUST be registered before dynamic /:id routes
+router.get('/stats', eventController.getPublicStats);
 router.get('/search', eventController.searchEvents);
 router.get('/featured', eventController.getFeaturedEvents);
 router.get('/trending', eventController.getTrendingEvents);

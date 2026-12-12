@@ -25,6 +25,7 @@ import notificationRoutes from './routes/notification.routes.js';
 import couponRoutes from './routes/coupon.routes.js';
 import organizerRoutes from './routes/organizer.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import newsletterRoutes from './routes/newsletter.routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -105,6 +106,7 @@ export function createApp() {
   app.use('/api/coupons', couponRoutes);
   app.use('/api/organizer', organizerRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/newsletter', newsletterRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

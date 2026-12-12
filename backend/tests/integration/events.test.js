@@ -291,5 +291,53 @@ describe('Event Management API', () => {
     const upcoming = await request(app).get('/api/events');
     expect(upcoming.status).toBe(200);
     expect(upcoming.body.data).toHaveLength(2);
+
+    // Pricing filter (free vs paid) and public discovery stats
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${organizerOneToken}`)
+      .send(
+        buildEventPayload({
+          eventCode: 'EVT-FREE-DEMO',
+          title: 'Community Open Meetup',
+          category: techCategory._id.toString(),
+          city: 'Pune',
+          ticketPrice: 0,
+          startDate: futureDate(5, 18),
+          endDate: futureDate(5, 20)
+        })
+      );
+
+    const freeRes = await request(app).get('/api/events/search?pricing=free');
+    expect(freeRes.status).toBe(200);
+    expect(freeRes.body.data).toHaveLength(1);
+    expect(freeRes.body.data[0].eventCode).toBe('EVT-FREE-DEMO');
+
+    const paidRes = await request(app).get('/api/events/search?pricing=paid');
+    expect(paidRes.status).toBe(200);
+    expect(paidRes.body.data).toHaveLength(2);
+
+    const statsRes = await request(app).get('/api/events/stats');
+    expect(statsRes.status).toBe(200);
+    expect(statsRes.body.data.upcomingEvents).toBe(3);
+    expect(statsRes.body.data.activeCategories).toBe(2);
+    expect(statsRes.body.data.topCities.length).toBeGreaterThanOrEqual(2);
+
+    const catRes = await request(app).get('/api/categories');
+    expect(catRes.status).toBe(200);
+    const techEntry = catRes.body.data.find((c) => c._id === techCategory._id.toString());
+    expect(techEntry.eventCount).toBe(2);
+
+    const newsletterRes = await request(app)
+      .post('/api/newsletter/subscribe')
+      .send({ email: 'subscriber@example.com' });
+    expect(newsletterRes.status).toBe(201);
+    expect(newsletterRes.body.data.subscribed).toBe(true);
+
+    const newsletterDupRes = await request(app)
+      .post('/api/newsletter/subscribe')
+      .send({ email: 'subscriber@example.com' });
+    expect(newsletterDupRes.status).toBe(200);
+    expect(newsletterDupRes.body.data.alreadySubscribed).toBe(true);
   });
 });

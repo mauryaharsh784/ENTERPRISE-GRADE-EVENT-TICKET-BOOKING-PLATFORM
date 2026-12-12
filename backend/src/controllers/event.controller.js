@@ -43,6 +43,15 @@ export const getTrendingEvents = asyncHandler(async (req, res) => {
   });
 });
 
+export const getPublicStats = asyncHandler(async (_req, res) => {
+  const stats = await eventService.getPublicDiscoveryStats();
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Platform discovery statistics fetched successfully',
+    data: stats
+  });
+});
+
 export const getEventById = asyncHandler(async (req, res) => {
   const event = await eventService.getEventById(req.params.id);
   return sendSuccess(res, {

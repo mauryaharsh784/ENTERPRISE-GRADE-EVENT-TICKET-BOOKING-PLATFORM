@@ -1,10 +1,29 @@
 import Category from '../models/Category.js';
+import Event from '../models/Event.js';
+import { EVENT_STATUS } from '../constants/statuses.js';
 import { ERROR_CODES } from '../constants/errorCodes.js';
 import { ApiError } from '../utils/ApiError.js';
 
 export async function listCategories({ includeInactive = false } = {}) {
   const filter = includeInactive ? {} : { isActive: true };
-  return Category.find(filter).sort({ displayOrder: 1, name: 1 }).lean();
+  const [categories, counts] = await Promise.all([
+    Category.find(filter).sort({ displayOrder: 1, name: 1 }).lean(),
+    Event.aggregate([
+      {
+        $match: {
+          status: EVENT_STATUS.PUBLISHED,
+          startDate: { $gte: new Date() }
+        }
+      },
+      { $group: { _id: '$category', count: { $sum: 1 } } }
+    ])
+  ]);
+
+  const countMap = new Map(counts.map((entry) => [String(entry._id), entry.count]));
+  return categories.map((cat) => ({
+    ...cat,
+    eventCount: countMap.get(String(cat._id)) || 0
+  }));
 }
 
 export async function createCategory(data) {
