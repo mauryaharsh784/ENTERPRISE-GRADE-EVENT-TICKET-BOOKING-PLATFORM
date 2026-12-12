@@ -62,7 +62,7 @@ export async function submitEventReview(eventId, userId, { rating, title, commen
   const review = await Review.findOneAndUpdate(
     { user: userId, event: eventId },
     { $set: { rating, title: title || '', comment } },
-    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true }
   ).populate('user', 'name avatarUrl');
 
   const stats = await recomputeEventRating(eventId);

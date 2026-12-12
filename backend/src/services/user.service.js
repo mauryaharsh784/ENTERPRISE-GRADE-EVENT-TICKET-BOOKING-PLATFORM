@@ -25,7 +25,7 @@ export async function updateUserProfile(userId, updates) {
     allowed.notificationPreferences = updates.notificationPreferences;
   }
 
-  const user = await User.findByIdAndUpdate(userId, { $set: allowed }, { new: true, runValidators: true });
+  const user = await User.findByIdAndUpdate(userId, { $set: allowed }, { returnDocument: 'after', runValidators: true });
   if (!user) {
     throw new ApiError(404, 'User not found', ERROR_CODES.NOT_FOUND);
   }

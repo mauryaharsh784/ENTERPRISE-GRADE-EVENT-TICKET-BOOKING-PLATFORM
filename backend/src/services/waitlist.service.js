@@ -19,7 +19,7 @@ export async function joinEventWaitlist(eventId, userId) {
   const entry = await Waitlist.findOneAndUpdate(
     { user: userId, event: eventId },
     { $setOnInsert: { user: userId, event: eventId } },
-    { new: true, upsert: true }
+    { returnDocument: 'after', upsert: true }
   );
   return entry;
 }

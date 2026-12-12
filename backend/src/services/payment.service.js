@@ -151,7 +151,7 @@ export async function verifyAndConfirmPayment(
           expiresAt: null
         }
       },
-      { new: true, session }
+      { returnDocument: 'after', session }
     ).populate('event');
 
     if (!updatedBooking) {
@@ -237,7 +237,7 @@ export async function recordPaymentFailure({ bookingId, razorpay_order_id, reaso
           cancellationReason: reason || 'Payment failed'
         }
       },
-      { new: true, session }
+      { returnDocument: 'after', session }
     );
 
     if (!updated) {
@@ -388,7 +388,7 @@ export async function processRefund(refundId, adminUser, { status, razorpayRefun
             paymentStatus: PAYMENT_STATUS.REFUNDED
           }
         },
-        { new: true, session }
+        { returnDocument: 'after', session }
       );
 
       if (refund.payment) {

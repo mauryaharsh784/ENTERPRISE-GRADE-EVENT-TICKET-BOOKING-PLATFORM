@@ -54,7 +54,7 @@ async function seed() {
   await PlatformSetting.findOneAndUpdate(
     { key: 'GLOBAL' },
     { $setOnInsert: { key: 'GLOBAL', platformName: 'Eventify' } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   const categoryDefs = [
@@ -804,7 +804,7 @@ async function seed() {
         isActive: true
       }
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   console.log('Seed completed successfully.');

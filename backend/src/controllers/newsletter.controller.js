@@ -17,7 +17,7 @@ export const subscribeNewsletter = asyncHandler(async (req, res) => {
   await NewsletterSubscriber.findOneAndUpdate(
     { email: normalizedEmail },
     { $set: { email: normalizedEmail, status: 'SUBSCRIBED' } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   return sendSuccess(res, {

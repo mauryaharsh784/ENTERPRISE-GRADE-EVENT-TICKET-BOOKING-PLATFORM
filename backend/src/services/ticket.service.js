@@ -147,7 +147,7 @@ export async function verifyAndRedeemTicket({ ticketCode, qrSignature, redeem = 
         checkedInBy: actor._id
       }
     },
-    { new: true }
+    { returnDocument: 'after' }
   ).populate('event', 'title eventCode startDate venueName');
 
   if (!updated) {

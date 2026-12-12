@@ -403,7 +403,7 @@ export async function addSeatsToEvent(eventId, seatsToAdd, actor) {
         availableSeats: seatsToAdd
       }
     },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   ).populate(['category', { path: 'organizer', select: 'name organizationName avatarUrl' }]);
 
   return updated;

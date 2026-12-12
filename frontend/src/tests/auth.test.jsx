@@ -13,6 +13,8 @@ vi.mock('../api/services', async () => {
       ...actual.authApi,
       login: vi.fn(),
       register: vi.fn(),
+      resetPassword: vi.fn(),
+      verifyEmail: vi.fn(),
       me: vi.fn()
     }
   };
@@ -69,5 +71,38 @@ describe('Authentication Forms & Validation', () => {
 
     expect(await screen.findByText(/minimum 8 characters/i)).toBeInTheDocument();
     expect(authApi.register).not.toHaveBeenCalled();
+  });
+
+  it('validates and submits ResetPasswordPage (/reset-password/:token) using Zod 4 schema', async () => {
+    const user = userEvent.setup();
+    authApi.resetPassword.mockResolvedValueOnce({ success: true, message: 'Password reset' });
+
+    renderWithProviders(<AppRoutes />, { route: '/reset-password/sample-reset-token-123' });
+
+    const pwdInput = await screen.findByLabelText(/new password/i);
+    await user.type(pwdInput, 'short');
+    await user.click(screen.getByRole('button', { name: /update password/i }));
+    expect(await screen.findByText(/minimum 8 characters/i)).toBeInTheDocument();
+
+    await user.clear(pwdInput);
+    await user.type(pwdInput, 'ResetPass!123');
+    await user.click(screen.getByRole('button', { name: /update password/i }));
+
+    await waitFor(() => {
+      expect(authApi.resetPassword).toHaveBeenCalledWith('sample-reset-token-123', {
+        password: 'ResetPass!123'
+      });
+    });
+  });
+
+  it('verifies token state on VerifyEmailPage (/verify-email)', async () => {
+    authApi.verifyEmail.mockResolvedValueOnce({ success: true, message: 'Verified' });
+
+    renderWithProviders(<AppRoutes />, { route: '/verify-email?token=verify-tok-123' });
+
+    await waitFor(() => {
+      expect(authApi.verifyEmail).toHaveBeenCalledWith('verify-tok-123');
+    });
+    expect(await screen.findByText(/your email has been verified/i)).toBeInTheDocument();
   });
 });

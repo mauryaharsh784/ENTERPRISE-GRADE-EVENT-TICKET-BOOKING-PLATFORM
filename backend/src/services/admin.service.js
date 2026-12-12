@@ -117,7 +117,7 @@ export async function updateUserStatus(userId, status, adminUser, ipAddress = ''
       $set: { status, ...(status === USER_STATUS.SUSPENDED ? { refreshTokenHash: null } : {}) },
       ...(status === USER_STATUS.SUSPENDED ? { $inc: { tokenVersion: 1 } } : {})
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!user) {
     throw new ApiError(404, 'User not found', ERROR_CODES.NOT_FOUND);
@@ -228,7 +228,7 @@ export async function updateEventFlags(eventId, flags, adminUser) {
   if (flags.isTrending !== undefined) allowed.isTrending = Boolean(flags.isTrending);
   if (flags.status !== undefined) allowed.status = flags.status;
 
-  const event = await Event.findByIdAndUpdate(eventId, { $set: allowed }, { new: true });
+  const event = await Event.findByIdAndUpdate(eventId, { $set: allowed }, { returnDocument: 'after' });
   if (!event) {
     throw new ApiError(404, 'Event not found', ERROR_CODES.NOT_FOUND);
   }
@@ -402,7 +402,7 @@ export async function updatePlatformSettings(updates, adminUser) {
   const settings = await PlatformSetting.findOneAndUpdate(
     { key: 'GLOBAL' },
     { $set: updates },
-    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true }
   );
 
   await AuditLog.create({

@@ -41,7 +41,7 @@ export async function markNotificationRead(userId, notificationId) {
   return Notification.findOneAndUpdate(
     { _id: notificationId, user: userId },
     { $set: { isRead: true } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 }
 

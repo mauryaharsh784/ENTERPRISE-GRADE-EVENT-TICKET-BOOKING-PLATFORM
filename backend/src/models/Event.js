@@ -176,7 +176,7 @@ const eventSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-eventSchema.pre('validate', function prepareEvent(next) {
+eventSchema.pre('validate', function prepareEvent() {
   if (this.eventCode) {
     this.eventCode = this.eventCode.toUpperCase().trim();
   }
@@ -198,7 +198,6 @@ eventSchema.pre('validate', function prepareEvent(next) {
       coordinates: [this.longitude, this.latitude]
     };
   }
-  next();
 });
 
 eventSchema.index({ status: 1, startDate: 1 });

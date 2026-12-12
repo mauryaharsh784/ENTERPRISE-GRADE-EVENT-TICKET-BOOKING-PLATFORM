@@ -52,11 +52,10 @@ const categorySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-categorySchema.pre('validate', function generateSlug(next) {
+categorySchema.pre('validate', function generateSlug() {
   if (this.name && (!this.slug || this.isModified('name'))) {
     this.slug = toSlug(this.name);
   }
-  next();
 });
 
 categorySchema.index({ isActive: 1, displayOrder: 1 });

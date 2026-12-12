@@ -93,7 +93,7 @@ export async function createBooking({ eventId, user, quantity, couponCode, idemp
           ...(isFree ? { bookingCount: quantity } : {})
         }
       },
-      { new: true, session }
+      { returnDocument: 'after', session }
     );
 
     if (!updatedEvent) {
@@ -291,7 +291,7 @@ export async function cancelBooking(bookingId, actor, reason = '') {
           cancellationReason: reason || ''
         }
       },
-      { new: true, session }
+      { returnDocument: 'after', session }
     );
 
     if (!updated) {
@@ -379,7 +379,7 @@ export async function releaseExpiredBookings() {
           cancellationReason: 'Payment reservation expired'
         }
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (updated) {

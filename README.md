@@ -141,7 +141,7 @@ All endpoints return a uniform JSON envelope:
 
 ## 13. Local Installation & Setup
 ### Prerequisites
-- Node.js `v20+` (verified on `v24.19.0`)
+- Node.js `v20.19+` (verified on `v24.19.0`; required for `mongoose@^9` & `nodemailer@^10`)
 - MongoDB `v7+` / `v8.2+` running locally (or Docker)
 
 ### Database Setup
@@ -188,7 +188,8 @@ npm test
 npm run test:coverage
 ```
 **Observed Test Results**:
-- **9 / 9 test files passed, 30 / 30 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`, `uiPolishRegression`).
+- **9 / 9 test files passed, 32 / 32 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`, `uiPolishRegression`).
+- **Dependency Security (`npm audit --omit=dev`)**: **0 production vulnerabilities** in both `backend/` (`bcrypt@^6.0.0`, `mongoose@^9.13.4` / `mongodb@~7.9`, `nodemailer@^10.6.6`, `zod@^4.6.7`) and `frontend/` (`zod@^4.6.7`, `@hookform/resolvers@^7.0.15`, `react-hook-form@^7.55.0`); remaining advisories exist solely inside offline dev/test/build tooling (`jest`/`eslint`/`vite`/`vitest`).
 - *Earlier baseline coverage (`vitest --coverage` on 23 tests before UI polish additions)*: `44.31%` Statements | `70.25%` Branches | `30.57%` Functions | `44.31%` Lines (`ProtectedRoute.jsx` 100%, `EventCard.jsx` 94.84%, `ExploreEventsPage.jsx` 91.54%, `HomePage.jsx` 80.43%).
 
 ---
