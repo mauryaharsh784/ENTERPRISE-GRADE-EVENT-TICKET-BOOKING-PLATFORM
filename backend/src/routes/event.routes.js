@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import * as eventController from '../controllers/event.controller.js';
+import * as bookingController from '../controllers/booking.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { requireRoles } from '../middleware/role.middleware.js';
 import { uploadSingleBanner } from '../middleware/upload.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { ROLES } from '../constants/roles.js';
+import { createBookingSchema } from '../validators/booking.validator.js';
 import {
   addSeatsSchema,
   createEventSchema,
@@ -53,6 +55,13 @@ router.post(
   requireRoles(ROLES.ORGANIZER, ROLES.ADMIN),
   validate(addSeatsSchema),
   eventController.addSeats
+);
+
+router.post(
+  '/:id/book',
+  authenticate,
+  validate(createBookingSchema),
+  bookingController.createBooking
 );
 
 export default router;
