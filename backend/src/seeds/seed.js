@@ -210,9 +210,9 @@ async function seed() {
   );
 
   console.log('Seed completed successfully.');
-  console.log(`Admin login: ${adminEmail} / ${adminPassword}`);
-  console.log('Demo Organizer: organizer@eventify.com / Organizer!123');
-  console.log('Demo Customer: customer@eventify.com / Customer!123');
+  console.log(
+    `Seeded accounts: admin (${adminEmail}), organizer (organizer@eventify.com), customer (customer@eventify.com).`
+  );
   await disconnectDatabase();
 }
 

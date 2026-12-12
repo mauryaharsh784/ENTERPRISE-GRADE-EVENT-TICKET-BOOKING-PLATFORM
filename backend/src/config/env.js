@@ -54,13 +54,48 @@ export const env = {
   bookingReservationMinutes: Number.parseInt(process.env.BOOKING_RESERVATION_MINUTES || '15', 10)
 };
 
-export function assertRequiredSecrets() {
-  if (env.isTest) return;
-  const missing = [];
-  if (!env.jwtAccessSecret) missing.push('JWT_ACCESS_SECRET');
-  if (!env.jwtRefreshSecret) missing.push('JWT_REFRESH_SECRET');
-  if (!env.qrSigningSecret) missing.push('QR_SIGNING_SECRET');
+const KNOWN_PLACEHOLDER_SECRETS = new Set([
+  'replace-with-strong-access-secret',
+  'replace-with-strong-refresh-secret',
+  'replace-with-strong-qr-secret',
+  'test-access-secret-key-at-least-32-chars',
+  'test-refresh-secret-key-at-least-32-chars',
+  'test-qr-signing-secret-32-characters',
+  'changeme',
+  'secret',
+  'default'
+]);
+
+export function assertRequiredSecrets(targetEnv = env) {
+  if (targetEnv.isTest) return;
+
+  const secretFields = [
+    ['JWT_ACCESS_SECRET', targetEnv.jwtAccessSecret],
+    ['JWT_REFRESH_SECRET', targetEnv.jwtRefreshSecret],
+    ['QR_SIGNING_SECRET', targetEnv.qrSigningSecret]
+  ];
+
+  const missing = secretFields.filter(([, val]) => !val).map(([name]) => name);
   if (missing.length > 0) {
     throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+  }
+
+  if (targetEnv.isProduction) {
+    const weakOrPlaceholder = secretFields
+      .filter(([, val]) => {
+        const normalized = String(val).trim();
+        return (
+          normalized.length < 32 ||
+          KNOWN_PLACEHOLDER_SECRETS.has(normalized.toLowerCase()) ||
+          normalized.toLowerCase().startsWith('replace-with-')
+        );
+      })
+      .map(([name]) => name);
+
+    if (weakOrPlaceholder.length > 0) {
+      throw new Error(
+        `Weak or placeholder secrets are forbidden in production (>= 32 chars required): ${weakOrPlaceholder.join(', ')}`
+      );
+    }
   }
 }

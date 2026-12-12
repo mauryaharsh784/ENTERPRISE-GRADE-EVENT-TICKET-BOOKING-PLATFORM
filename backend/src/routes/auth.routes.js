@@ -17,8 +17,8 @@ router.post('/register', authRateLimiter, validate(registerSchema), authControll
 router.post('/login', authRateLimiter, validate(loginSchema), authController.login);
 router.post('/refresh', authRateLimiter, authController.refresh);
 router.post('/logout', optionalAuthenticate, authController.logout);
-router.get('/verify-email/:token', authController.verifyEmail);
-router.post('/resend-verification', authenticate, authController.resendVerification);
+router.get('/verify-email/:token', authRateLimiter, authController.verifyEmail);
+router.post('/resend-verification', authRateLimiter, authenticate, authController.resendVerification);
 router.post(
   '/forgot-password',
   authRateLimiter,

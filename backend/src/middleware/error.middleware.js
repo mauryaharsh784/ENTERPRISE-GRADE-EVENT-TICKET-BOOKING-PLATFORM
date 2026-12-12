@@ -1,6 +1,17 @@
+import multer from 'multer';
 import { ERROR_CODES } from '../constants/errorCodes.js';
 import { env } from '../config/env.js';
-import { logger } from '../utils/logger.js';
+import { logger, redactSensitiveUrl } from '../utils/logger.js';
+
+const MULTER_ERROR_MESSAGES = {
+  LIMIT_FILE_SIZE: 'Uploaded file exceeds maximum allowed size',
+  LIMIT_FILE_COUNT: 'Too many uploaded files; only 1 banner is allowed',
+  LIMIT_UNEXPECTED_FILE: 'Unexpected file upload field',
+  LIMIT_FIELD_KEY: 'Upload form field name exceeds maximum length',
+  LIMIT_FIELD_VALUE: 'Upload form field value exceeds maximum allowed size',
+  LIMIT_FIELD_COUNT: 'Too many form fields in upload request',
+  LIMIT_PART_COUNT: 'Too many parts in multipart upload request'
+};
 
 export function notFoundHandler(req, res) {
   return res.status(404).json({
@@ -52,15 +63,15 @@ export function errorHandler(err, req, res, _next) {
     statusCode = 401;
     code = ERROR_CODES.UNAUTHORIZED;
     message = 'Invalid authentication token';
-  } else if (err.code === 'LIMIT_FILE_SIZE') {
+  } else if (err instanceof multer.MulterError || err.name === 'MulterError') {
     statusCode = 400;
     code = ERROR_CODES.VALIDATION_ERROR;
-    message = 'Uploaded file exceeds maximum allowed size';
+    message = MULTER_ERROR_MESSAGES[err.code] || 'Invalid file upload request';
   }
 
   if (statusCode >= 500) {
     logger.error(message, {
-      path: req.originalUrl,
+      path: redactSensitiveUrl(req.originalUrl),
       method: req.method,
       stack: env.isProduction ? undefined : err.stack
     });

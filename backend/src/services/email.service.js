@@ -15,7 +15,7 @@ export async function sendEmail({ to, subject, html, text, attachments = [] }) {
     });
     return info;
   } catch (err) {
-    logger.error('Failed to send email', { to, subject, error: err.message });
+    logger.error('Failed to send email', { subject, error: err.message });
     return null;
   }
 }

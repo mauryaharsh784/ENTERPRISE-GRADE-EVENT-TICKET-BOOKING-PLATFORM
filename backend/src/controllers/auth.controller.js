@@ -39,7 +39,7 @@ export const refresh = asyncHandler(async (req, res) => {
 export const logout = asyncHandler(async (req, res) => {
   const rawToken = req.cookies?.[authService.REFRESH_COOKIE_NAME];
   await authService.logoutUser(req.user?._id, rawToken);
-  res.clearCookie(authService.REFRESH_COOKIE_NAME, { path: '/api/auth' });
+  res.clearCookie(authService.REFRESH_COOKIE_NAME, authService.getClearRefreshCookieOptions());
 
   return sendSuccess(res, {
     statusCode: 200,
@@ -87,7 +87,7 @@ export const changePassword = asyncHandler(async (req, res) => {
     req.body.currentPassword,
     req.body.newPassword
   );
-  res.clearCookie(authService.REFRESH_COOKIE_NAME, { path: '/api/auth' });
+  res.clearCookie(authService.REFRESH_COOKIE_NAME, authService.getClearRefreshCookieOptions());
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Password updated successfully'

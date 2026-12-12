@@ -22,7 +22,7 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
 
   let decoded;
   try {
-    decoded = jwt.verify(token, env.jwtAccessSecret);
+    decoded = jwt.verify(token, env.jwtAccessSecret, { algorithms: ['HS256'] });
   } catch (err) {
     if (err.name === 'TokenExpiredError') {
       throw new ApiError(401, 'Authentication token has expired', ERROR_CODES.TOKEN_EXPIRED);
@@ -53,7 +53,7 @@ export const optionalAuthenticate = asyncHandler(async (req, _res, next) => {
     return next();
   }
   try {
-    const decoded = jwt.verify(token, env.jwtAccessSecret);
+    const decoded = jwt.verify(token, env.jwtAccessSecret, { algorithms: ['HS256'] });
     const user = await User.findById(decoded.sub);
     if (user && user.tokenVersion === decoded.tokenVersion && user.status !== USER_STATUS.SUSPENDED) {
       req.user = user;

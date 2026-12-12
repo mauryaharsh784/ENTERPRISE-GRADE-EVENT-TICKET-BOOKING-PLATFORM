@@ -2,6 +2,30 @@ import { z } from 'zod';
 import { EVENT_STATUS } from '../constants/statuses.js';
 
 const objectIdRegex = /^[0-9a-fA-F]{24}$/;
+const SAFE_LOCAL_UPLOAD_PATH_REGEX = /^\/uploads\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.(?:jpe?g|png|webp|avif)$/i;
+
+export function isSafeBannerUrl(val) {
+  if (!val) return true;
+  if (val.includes('..') || val.startsWith('//')) {
+    return false;
+  }
+  if (SAFE_LOCAL_UPLOAD_PATH_REGEX.test(val)) {
+    return true;
+  }
+  try {
+    const parsed = new URL(val);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+const safeBannerUrlSchema = z
+  .string()
+  .trim()
+  .refine(isSafeBannerUrl, {
+    message: 'Banner URL must be a valid HTTP/HTTPS URL or generated /uploads image path'
+  });
 
 export const createEventSchema = z
   .object({
@@ -21,7 +45,7 @@ export const createEventSchema = z
     ticketPrice: z.coerce.number().min(0, 'Ticket price cannot be negative'),
     currency: z.string().trim().max(5).optional(),
     totalCapacity: z.coerce.number().int('Capacity must be an integer').min(1, 'Capacity must be at least 1'),
-    bannerUrl: z.string().trim().optional(),
+    bannerUrl: safeBannerUrlSchema.optional(),
     status: z.enum(Object.values(EVENT_STATUS)).optional(),
     isFeatured: z.coerce.boolean().optional(),
     isTrending: z.coerce.boolean().optional(),
@@ -48,7 +72,7 @@ export const updateEventSchema = z
     startDate: z.coerce.date().optional(),
     endDate: z.coerce.date().optional(),
     ticketPrice: z.coerce.number().min(0).optional(),
-    bannerUrl: z.string().trim().optional(),
+    bannerUrl: safeBannerUrlSchema.optional(),
     status: z.enum(Object.values(EVENT_STATUS)).optional(),
     isFeatured: z.coerce.boolean().optional(),
     isTrending: z.coerce.boolean().optional(),

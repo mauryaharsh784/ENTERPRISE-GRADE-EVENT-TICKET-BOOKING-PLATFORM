@@ -1,5 +1,11 @@
 const isTest = process.env.NODE_ENV === 'test';
 
+export function redactSensitiveUrl(rawUrl = '') {
+  return String(rawUrl)
+    .replace(/(\/api\/auth\/(?:verify-email|reset-password)\/)[^/?#]+/gi, '$1[REDACTED]')
+    .replace(/([?&](?:token|resetToken|verificationToken)=)[^&#]+/gi, '$1[REDACTED]');
+}
+
 export const logger = {
   info(message, meta = undefined) {
     if (isTest) return;

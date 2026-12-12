@@ -12,6 +12,7 @@ import { errorHandler, notFoundHandler } from './middleware/error.middleware.js'
 import { ERROR_CODES } from './constants/errorCodes.js';
 import { ApiError } from './utils/ApiError.js';
 import { sendSuccess } from './utils/ApiResponse.js';
+import { redactSensitiveUrl } from './utils/logger.js';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import categoryRoutes from './routes/category.routes.js';
@@ -52,7 +53,12 @@ export function createApp() {
   );
 
   if (!env.isTest) {
-    app.use(morgan('combined'));
+    morgan.token('redacted-url', (req) => redactSensitiveUrl(req.originalUrl || req.url));
+    app.use(
+      morgan(
+        ':remote-addr - :remote-user [:date[clf]] ":method :redacted-url HTTP/:http-version" :status :res[content-length] ":referrer" ":user-agent"'
+      )
+    );
   }
 
   // Preserve raw body for Razorpay webhook signature verification

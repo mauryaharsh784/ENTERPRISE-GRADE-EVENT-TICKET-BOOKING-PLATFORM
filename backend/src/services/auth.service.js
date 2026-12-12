@@ -22,6 +22,12 @@ export function getRefreshCookieOptions() {
   };
 }
 
+export function getClearRefreshCookieOptions() {
+  const options = getRefreshCookieOptions();
+  delete options.maxAge;
+  return options;
+}
+
 function issueTokens(user) {
   const payload = {
     sub: user._id.toString(),
@@ -108,7 +114,7 @@ export async function rotateRefreshToken(rawRefreshToken) {
 
   let decoded;
   try {
-    decoded = jwt.verify(rawRefreshToken, env.jwtRefreshSecret);
+    decoded = jwt.verify(rawRefreshToken, env.jwtRefreshSecret, { algorithms: ['HS256'] });
   } catch {
     throw new ApiError(401, 'Invalid or expired refresh token', ERROR_CODES.UNAUTHORIZED);
   }
