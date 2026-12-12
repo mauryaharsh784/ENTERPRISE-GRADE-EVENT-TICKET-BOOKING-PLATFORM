@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Download, FileSpreadsheet, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { organizerApi } from '../../api/services';
 import {
@@ -9,10 +9,10 @@ import {
   Card,
   EmptyState,
   Pagination,
-  Skeleton,
-  statusBadgeTone
+  statusBadgeTone,
+  TableSkeleton
 } from '../../components/ui/Primitives';
-import { formatCurrency, formatDateOnly, triggerBlobDownload } from '../../utils/formatters';
+import { formatDateOnly, formatMoney, triggerBlobDownload } from '../../utils/formatters';
 import { CustomerProfilePage } from '../customer/CustomerAccountPages';
 
 export function OrganizerBookingsPage() {
@@ -32,37 +32,58 @@ export function OrganizerBookingsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-60 w-full" />
+        <TableSkeleton rows={5} />
       ) : bookings.length === 0 ? (
         <EmptyState title="No bookings yet" description="Bookings for your events will appear here." />
       ) : (
-        <Card className="p-5 overflow-x-auto space-y-4">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
-              <tr>
-                <th className="py-2 pr-4">Reference</th>
-                <th className="py-2 pr-4">Event</th>
-                <th className="py-2 pr-4">Customer</th>
-                <th className="py-2 pr-4">Qty</th>
-                <th className="py-2 pr-4">Total</th>
-                <th className="py-2">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {bookings.map((b) => (
-                <tr key={b._id}>
-                  <td className="py-3 pr-4 font-mono text-xs">{b.bookingReference}</td>
-                  <td className="py-3 pr-4 font-medium">{b.event?.title}</td>
-                  <td className="py-3 pr-4 text-[#64748B]">{b.user?.name} ({b.user?.email})</td>
-                  <td className="py-3 pr-4">{b.quantity}</td>
-                  <td className="py-3 pr-4 font-semibold">{formatCurrency(b.totalAmount)}</td>
-                  <td className="py-3"><Badge tone={statusBadgeTone(b.status)}>{b.status}</Badge></td>
+        <div className="space-y-4">
+          <div className="md:hidden space-y-3">
+            {bookings.map((b) => (
+              <Card key={b._id} className="p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-[#64748B]">{b.bookingReference}</span>
+                  <Badge tone={statusBadgeTone(b.status)}>{b.status}</Badge>
+                </div>
+                <p className="font-semibold text-sm text-[#111827]">{b.event?.title}</p>
+                <p className="text-xs text-[#64748B] truncate">
+                  {b.user?.name} ({b.user?.email})
+                </p>
+                <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB] text-xs">
+                  <span className="text-[#64748B]">{b.quantity} ticket(s)</span>
+                  <span className="font-bold text-sm text-[#111827]">{formatMoney(b.totalAmount)}</span>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="hidden md:block p-5 overflow-x-auto space-y-4">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
+                <tr>
+                  <th className="py-2 pr-4">Reference</th>
+                  <th className="py-2 pr-4">Event</th>
+                  <th className="py-2 pr-4">Customer</th>
+                  <th className="py-2 pr-4">Qty</th>
+                  <th className="py-2 pr-4">Total</th>
+                  <th className="py-2">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#E5E7EB]">
+                {bookings.map((b) => (
+                  <tr key={b._id}>
+                    <td className="py-3 pr-4 font-mono text-xs">{b.bookingReference}</td>
+                    <td className="py-3 pr-4 font-medium">{b.event?.title}</td>
+                    <td className="py-3 pr-4 text-[#64748B]">{b.user?.name} ({b.user?.email})</td>
+                    <td className="py-3 pr-4">{b.quantity}</td>
+                    <td className="py-3 pr-4 font-semibold">{formatMoney(b.totalAmount)}</td>
+                    <td className="py-3"><Badge tone={statusBadgeTone(b.status)}>{b.status}</Badge></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
           <Pagination meta={data?.meta} onPageChange={setPage} />
-        </Card>
+        </div>
       )}
     </div>
   );
@@ -76,7 +97,7 @@ export function OrganizerAttendeesPage() {
     queryFn: () => organizerApi.events({ limit: 50 })
   });
 
-  const events = eventsRes?.data || [];
+  const events = useMemo(() => eventsRes?.data || [], [eventsRes?.data]);
 
   useEffect(() => {
     if (!selectedEventId && events.length > 0) {
@@ -127,34 +148,52 @@ export function OrganizerAttendeesPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-56 w-full" />
+        <TableSkeleton rows={4} />
       ) : attendees.length === 0 ? (
         <EmptyState icon={Users} title="No attendees for this event" description="Attendees appear once tickets are booked." />
       ) : (
-        <Card className="p-5 overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
-              <tr>
-                <th className="py-2 pr-4">Booking Ref</th>
-                <th className="py-2 pr-4">Attendee</th>
-                <th className="py-2 pr-4">Email</th>
-                <th className="py-2 pr-4">Tickets</th>
-                <th className="py-2">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {attendees.map((a) => (
-                <tr key={a.bookingId}>
-                  <td className="py-3 pr-4 font-mono text-xs">{a.bookingReference}</td>
-                  <td className="py-3 pr-4 font-medium">{a.attendeeName}</td>
-                  <td className="py-3 pr-4 text-[#64748B]">{a.attendeeEmail}</td>
-                  <td className="py-3 pr-4">{a.quantity}</td>
-                  <td className="py-3"><Badge tone={statusBadgeTone(a.status)}>{a.status}</Badge></td>
+        <>
+          <div className="md:hidden space-y-3">
+            {attendees.map((a) => (
+              <Card key={a.bookingId} className="p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-[#64748B]">{a.bookingReference}</span>
+                  <Badge tone={statusBadgeTone(a.status)}>{a.status}</Badge>
+                </div>
+                <p className="font-semibold text-sm text-[#111827]">{a.attendeeName}</p>
+                <p className="text-xs text-[#64748B] truncate">{a.attendeeEmail}</p>
+                <p className="text-xs text-[#64748B] pt-1.5 border-t border-[#E5E7EB]">
+                  Tickets: <strong className="text-[#111827]">{a.quantity}</strong>
+                </p>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="hidden md:block p-5 overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
+                <tr>
+                  <th className="py-2 pr-4">Booking Ref</th>
+                  <th className="py-2 pr-4">Attendee</th>
+                  <th className="py-2 pr-4">Email</th>
+                  <th className="py-2 pr-4">Tickets</th>
+                  <th className="py-2">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+              </thead>
+              <tbody className="divide-y divide-[#E5E7EB]">
+                {attendees.map((a) => (
+                  <tr key={a.bookingId}>
+                    <td className="py-3 pr-4 font-mono text-xs">{a.bookingReference}</td>
+                    <td className="py-3 pr-4 font-medium">{a.attendeeName}</td>
+                    <td className="py-3 pr-4 text-[#64748B]">{a.attendeeEmail}</td>
+                    <td className="py-3 pr-4">{a.quantity}</td>
+                    <td className="py-3"><Badge tone={statusBadgeTone(a.status)}>{a.status}</Badge></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </>
       )}
     </div>
   );
@@ -185,7 +224,7 @@ export function OrganizerReportsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-56 w-full" />
+        <TableSkeleton rows={4} />
       ) : rows.length === 0 ? (
         <EmptyState icon={FileSpreadsheet} title="No report rows" description="Create events to generate reports." />
       ) : (
@@ -208,7 +247,7 @@ export function OrganizerReportsPage() {
                   <td className="py-3 pr-4 font-medium">{r.title}</td>
                   <td className="py-3 pr-4 text-[#64748B]">{formatDateOnly(r.startDate)}</td>
                   <td className="py-3 pr-4">{r.ticketsSold} / {r.totalCapacity}</td>
-                  <td className="py-3 pr-4 font-semibold">{formatCurrency(r.grossRevenue)}</td>
+                  <td className="py-3 pr-4 font-semibold">{formatMoney(r.grossRevenue)}</td>
                   <td className="py-3">
                     <Button variant="outline" size="sm" onClick={() => downloadAttendeeExport(r.eventId)}>
                       <Download className="w-3.5 h-3.5" /> Attendees CSV

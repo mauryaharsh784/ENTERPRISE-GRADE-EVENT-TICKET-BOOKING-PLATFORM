@@ -10,10 +10,10 @@ import {
   EmptyState,
   Modal,
   Pagination,
-  Skeleton,
-  statusBadgeTone
+  statusBadgeTone,
+  TableSkeleton
 } from '../../components/ui/Primitives';
-import { formatCurrency, formatDateOnly, getApiErrorMessage } from '../../utils/formatters';
+import { formatDateOnly, formatMoney, getApiErrorMessage } from '../../utils/formatters';
 
 export function AdminUsersPage() {
   const [search, setSearch] = useState('');
@@ -82,43 +82,71 @@ export function AdminUsersPage() {
       </Card>
 
       {isLoading ? (
-        <Skeleton className="h-64 w-full" />
+        <TableSkeleton rows={5} />
       ) : (
-        <Card className="p-5 overflow-x-auto space-y-4">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
-              <tr>
-                <th className="py-2 pr-4">Name</th>
-                <th className="py-2 pr-4">Email</th>
-                <th className="py-2 pr-4">Role</th>
-                <th className="py-2 pr-4">Status</th>
-                <th className="py-2">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {users.map((u) => (
-                <tr key={u._id}>
-                  <td className="py-3 pr-4 font-medium">{u.name}</td>
-                  <td className="py-3 pr-4 text-[#64748B]">{u.email}</td>
-                  <td className="py-3 pr-4"><Badge tone="primary">{u.role}</Badge></td>
-                  <td className="py-3 pr-4"><Badge tone={statusBadgeTone(u.status)}>{u.status}</Badge></td>
-                  <td className="py-3">
-                    {u.role !== 'ADMIN' && (
-                      <Button
-                        variant={u.status === 'ACTIVE' ? 'danger' : 'outline'}
-                        size="sm"
-                        onClick={() => setConfirmUser(u)}
-                      >
-                        {u.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
-                      </Button>
-                    )}
-                  </td>
+        <div className="space-y-4">
+          <div className="md:hidden space-y-3">
+            {users.map((u) => (
+              <Card key={u._id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm text-[#111827] truncate">{u.name}</p>
+                    <p className="text-xs text-[#64748B] truncate">{u.email}</p>
+                  </div>
+                  <Badge tone={statusBadgeTone(u.status)}>{u.status}</Badge>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB]">
+                  <Badge tone="primary">{u.role}</Badge>
+                  {u.role !== 'ADMIN' && (
+                    <Button
+                      variant={u.status === 'ACTIVE' ? 'danger' : 'outline'}
+                      size="sm"
+                      onClick={() => setConfirmUser(u)}
+                    >
+                      {u.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="hidden md:block p-5 overflow-x-auto space-y-4">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
+                <tr>
+                  <th className="py-2 pr-4">Name</th>
+                  <th className="py-2 pr-4">Email</th>
+                  <th className="py-2 pr-4">Role</th>
+                  <th className="py-2 pr-4">Status</th>
+                  <th className="py-2">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#E5E7EB]">
+                {users.map((u) => (
+                  <tr key={u._id}>
+                    <td className="py-3 pr-4 font-medium">{u.name}</td>
+                    <td className="py-3 pr-4 text-[#64748B]">{u.email}</td>
+                    <td className="py-3 pr-4"><Badge tone="primary">{u.role}</Badge></td>
+                    <td className="py-3 pr-4"><Badge tone={statusBadgeTone(u.status)}>{u.status}</Badge></td>
+                    <td className="py-3">
+                      {u.role !== 'ADMIN' && (
+                        <Button
+                          variant={u.status === 'ACTIVE' ? 'danger' : 'outline'}
+                          size="sm"
+                          onClick={() => setConfirmUser(u)}
+                        >
+                          {u.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
           <Pagination meta={data?.meta} onPageChange={setPage} />
-        </Card>
+        </div>
       )}
 
       <Modal
@@ -178,7 +206,7 @@ export function AdminOrganizersPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-56 w-full" />
+        <TableSkeleton rows={4} />
       ) : applications.length === 0 ? (
         <EmptyState title="No organizer applications" description="Customer applications to become organizers will appear here." />
       ) : (
@@ -259,55 +287,98 @@ export function AdminEventsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-64 w-full" />
+        <TableSkeleton rows={5} />
       ) : (
-        <Card className="p-5 overflow-x-auto space-y-4">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
-              <tr>
-                <th className="py-2 pr-4">Code</th>
-                <th className="py-2 pr-4">Title</th>
-                <th className="py-2 pr-4">Organizer</th>
-                <th className="py-2 pr-4">Seats</th>
-                <th className="py-2 pr-4">Flags</th>
-                <th className="py-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {events.map((ev) => (
-                <tr key={ev._id}>
-                  <td className="py-3 pr-4 font-mono text-xs">{ev.eventCode}</td>
-                  <td className="py-3 pr-4 font-medium">{ev.title}</td>
-                  <td className="py-3 pr-4 text-[#64748B]">{ev.organizer?.organizationName || ev.organizer?.name}</td>
-                  <td className="py-3 pr-4">{ev.availableSeats}/{ev.totalCapacity}</td>
-                  <td className="py-3 pr-4">
-                    <div className="flex gap-1.5">
-                      <Badge tone={statusBadgeTone(ev.status)}>{ev.status}</Badge>
-                      {ev.isFeatured && <Badge tone="primary">Featured</Badge>}
-                    </div>
-                  </td>
-                  <td className="py-3">
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          flagMutation.mutate({ id: ev._id, payload: { isFeatured: !ev.isFeatured } })
-                        }
-                      >
-                        <Star className="w-3.5 h-3.5" /> {ev.isFeatured ? 'Unfeature' : 'Feature'}
-                      </Button>
-                      <Button variant="danger" size="sm" onClick={() => setDeleteTarget(ev)}>
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                  </td>
+        <div className="space-y-4">
+          <div className="md:hidden space-y-3">
+            {events.map((ev) => (
+              <Card key={ev._id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[11px] text-[#64748B]">{ev.eventCode}</p>
+                    <p className="font-semibold text-sm text-[#111827] mt-0.5">{ev.title}</p>
+                    <p className="text-xs text-[#64748B] mt-0.5">
+                      {ev.organizer?.organizationName || ev.organizer?.name} • {ev.availableSeats}/{ev.totalCapacity} seats
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E7EB]">
+                  <div className="flex flex-wrap gap-1.5">
+                    <Badge tone={statusBadgeTone(ev.status)}>{ev.status}</Badge>
+                    {ev.isFeatured && <Badge tone="primary">Featured</Badge>}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        flagMutation.mutate({ id: ev._id, payload: { isFeatured: !ev.isFeatured } })
+                      }
+                    >
+                      <Star className="w-3.5 h-3.5" /> {ev.isFeatured ? 'Unfeature' : 'Feature'}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      aria-label={`Delete ${ev.title}`}
+                      onClick={() => setDeleteTarget(ev)}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="hidden md:block p-5 overflow-x-auto space-y-4">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
+                <tr>
+                  <th className="py-2 pr-4">Code</th>
+                  <th className="py-2 pr-4">Title</th>
+                  <th className="py-2 pr-4">Organizer</th>
+                  <th className="py-2 pr-4">Seats</th>
+                  <th className="py-2 pr-4">Flags</th>
+                  <th className="py-2">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#E5E7EB]">
+                {events.map((ev) => (
+                  <tr key={ev._id}>
+                    <td className="py-3 pr-4 font-mono text-xs">{ev.eventCode}</td>
+                    <td className="py-3 pr-4 font-medium">{ev.title}</td>
+                    <td className="py-3 pr-4 text-[#64748B]">{ev.organizer?.organizationName || ev.organizer?.name}</td>
+                    <td className="py-3 pr-4">{ev.availableSeats}/{ev.totalCapacity}</td>
+                    <td className="py-3 pr-4">
+                      <div className="flex gap-1.5">
+                        <Badge tone={statusBadgeTone(ev.status)}>{ev.status}</Badge>
+                        {ev.isFeatured && <Badge tone="primary">Featured</Badge>}
+                      </div>
+                    </td>
+                    <td className="py-3">
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            flagMutation.mutate({ id: ev._id, payload: { isFeatured: !ev.isFeatured } })
+                          }
+                        >
+                          <Star className="w-3.5 h-3.5" /> {ev.isFeatured ? 'Unfeature' : 'Feature'}
+                        </Button>
+                        <Button variant="danger" size="sm" onClick={() => setDeleteTarget(ev)}>
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
           <Pagination meta={data?.meta} onPageChange={setPage} />
-        </Card>
+        </div>
       )}
 
       <Modal
@@ -347,36 +418,59 @@ export function AdminBookingsPage() {
 
       {isLoading ? (
         <Skeleton className="h-64 w-full" />
+      ) : bookings.length === 0 ? (
+        <EmptyState title="No bookings yet" description="Bookings across platform events will appear here." />
       ) : (
-        <Card className="p-5 overflow-x-auto space-y-4">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
-              <tr>
-                <th className="py-2 pr-4">Reference</th>
-                <th className="py-2 pr-4">Customer</th>
-                <th className="py-2 pr-4">Event</th>
-                <th className="py-2 pr-4">Qty</th>
-                <th className="py-2 pr-4">Total</th>
-                <th className="py-2 pr-4">Status</th>
-                <th className="py-2">Date</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {bookings.map((b) => (
-                <tr key={b._id}>
-                  <td className="py-3 pr-4 font-mono text-xs">{b.bookingReference}</td>
-                  <td className="py-3 pr-4">{b.user?.email}</td>
-                  <td className="py-3 pr-4 font-medium">{b.event?.title}</td>
-                  <td className="py-3 pr-4">{b.quantity}</td>
-                  <td className="py-3 pr-4 font-semibold">{formatCurrency(b.totalAmount)}</td>
-                  <td className="py-3 pr-4"><Badge tone={statusBadgeTone(b.status)}>{b.status}</Badge></td>
-                  <td className="py-3 text-[#64748B]">{formatDateOnly(b.createdAt)}</td>
+        <div className="space-y-4">
+          <div className="md:hidden space-y-3">
+            {bookings.map((b) => (
+              <Card key={b._id} className="p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-[#64748B]">{b.bookingReference}</span>
+                  <Badge tone={statusBadgeTone(b.status)}>{b.status}</Badge>
+                </div>
+                <p className="font-semibold text-sm text-[#111827]">{b.event?.title}</p>
+                <p className="text-xs text-[#64748B] truncate">{b.user?.email}</p>
+                <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB] text-xs">
+                  <span className="text-[#64748B]">
+                    {b.quantity} ticket(s) • {formatDateOnly(b.createdAt)}
+                  </span>
+                  <span className="font-bold text-sm text-[#111827]">{formatMoney(b.totalAmount)}</span>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="hidden md:block p-5 overflow-x-auto space-y-4">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
+                <tr>
+                  <th className="py-2 pr-4">Reference</th>
+                  <th className="py-2 pr-4">Customer</th>
+                  <th className="py-2 pr-4">Event</th>
+                  <th className="py-2 pr-4">Qty</th>
+                  <th className="py-2 pr-4">Total</th>
+                  <th className="py-2 pr-4">Status</th>
+                  <th className="py-2">Date</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#E5E7EB]">
+                {bookings.map((b) => (
+                  <tr key={b._id}>
+                    <td className="py-3 pr-4 font-mono text-xs">{b.bookingReference}</td>
+                    <td className="py-3 pr-4">{b.user?.email}</td>
+                    <td className="py-3 pr-4 font-medium">{b.event?.title}</td>
+                    <td className="py-3 pr-4">{b.quantity}</td>
+                    <td className="py-3 pr-4 font-semibold">{formatMoney(b.totalAmount)}</td>
+                    <td className="py-3 pr-4"><Badge tone={statusBadgeTone(b.status)}>{b.status}</Badge></td>
+                    <td className="py-3 text-[#64748B]">{formatDateOnly(b.createdAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
           <Pagination meta={data?.meta} onPageChange={setPage} />
-        </Card>
+        </div>
       )}
     </div>
   );
@@ -444,7 +538,7 @@ export function AdminCategoriesPage() {
       </Card>
 
       {isLoading ? (
-        <Skeleton className="h-44 w-full" />
+        <TableSkeleton rows={4} />
       ) : categories.length === 0 ? (
         <EmptyState icon={Layers} title="No categories yet" />
       ) : (

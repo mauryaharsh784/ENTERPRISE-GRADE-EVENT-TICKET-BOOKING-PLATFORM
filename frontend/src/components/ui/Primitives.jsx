@@ -117,9 +117,113 @@ export function Skeleton({ className = '' }) {
   return <div className={`animate-pulse bg-[#F1F5F9] rounded-xl ${className}`} />;
 }
 
-export function EmptyState({ icon: Icon, title, description, action }) {
+export function EventCardSkeletonGrid({ count = 3 }) {
+  const cols =
+    count === 4
+      ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-4'
+      : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
   return (
-    <Card className="p-10 text-center flex flex-col items-center justify-center gap-3 bg-[#F8FAFC]/60">
+    <div className={`grid ${cols} gap-6`}>
+      {Array.from({ length: count }).map((_, idx) => (
+        <Card key={idx} className="overflow-hidden">
+          <Skeleton className="aspect-[16/10] w-full rounded-none" />
+          <div className="p-5 space-y-3">
+            <Skeleton className="h-3.5 w-32" />
+            <Skeleton className="h-5 w-4/5" />
+            <Skeleton className="h-3.5 w-2/3" />
+            <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-between">
+              <Skeleton className="h-6 w-16" />
+              <Skeleton className="h-8 w-20" />
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+export function EventDetailsSkeleton() {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <Skeleton className="h-4 w-64" />
+      <Skeleton className="aspect-[21/9] max-h-[420px] w-full rounded-3xl" />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="flex gap-2">
+            <Skeleton className="h-6 w-24 rounded-full" />
+            <Skeleton className="h-6 w-28 rounded-full" />
+          </div>
+          <Skeleton className="h-10 w-3/4" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Skeleton className="h-24 w-full rounded-2xl" />
+            <Skeleton className="h-24 w-full rounded-2xl" />
+          </div>
+          <Skeleton className="h-36 w-full rounded-2xl" />
+        </div>
+        <Card className="p-6 space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-12 w-full" />
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export function TableSkeleton({ rows = 5 }) {
+  return (
+    <Card className="p-5 space-y-3">
+      <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-4 w-24" />
+      </div>
+      {Array.from({ length: rows }).map((_, idx) => (
+        <div key={idx} className="flex items-center justify-between gap-4 py-2">
+          <div className="space-y-2 flex-1">
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+          <Skeleton className="h-6 w-20 rounded-full" />
+          <Skeleton className="h-8 w-24" />
+        </div>
+      ))}
+    </Card>
+  );
+}
+
+export function TicketPassSkeletonGrid({ count = 2 }) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {Array.from({ length: count }).map((_, idx) => (
+        <Card key={idx} className="overflow-hidden">
+          <Skeleton className="h-12 w-full rounded-none" />
+          <div className="p-5 space-y-4">
+            <Skeleton className="h-5 w-3/4" />
+            <div className="grid grid-cols-2 gap-3">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="pt-4 border-t border-dashed border-[#E5E7EB] flex gap-2">
+              <Skeleton className="h-9 w-28" />
+              <Skeleton className="h-9 w-36" />
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+export function EmptyState({ icon: Icon, title, description, action, embedded = false }) {
+  const inner = (
+    <div
+      className={`${
+        embedded
+          ? 'py-8 px-4 rounded-xl bg-[#F8FAFC]/70'
+          : 'p-10 bg-[#F8FAFC]/60'
+      } text-center flex flex-col items-center justify-center gap-3`}
+    >
       {Icon && (
         <div className="w-12 h-12 rounded-2xl bg-white border border-[#E5E7EB] flex items-center justify-center text-[#64748B] shadow-sm">
           <Icon className="w-6 h-6" />
@@ -128,8 +232,11 @@ export function EmptyState({ icon: Icon, title, description, action }) {
       <h3 className="text-base font-semibold text-[#111827]">{title}</h3>
       {description && <p className="text-sm text-[#64748B] max-w-md">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
-    </Card>
+    </div>
   );
+
+  if (embedded) return inner;
+  return <Card className="overflow-hidden">{inner}</Card>;
 }
 
 export function Modal({ open, onClose, title, children, footer }) {

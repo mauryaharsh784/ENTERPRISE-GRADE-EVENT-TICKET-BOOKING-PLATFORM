@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { bookingsApi, notificationsApi, ticketsApi, wishlistApi } from '../../api/services';
 import { Badge, Card, EmptyState, Skeleton, StatCard, statusBadgeTone } from '../../components/ui/Primitives';
 import { useAuth } from '../../context/AuthContext';
-import { formatCurrency, formatDateOnly } from '../../utils/formatters';
+import { formatDateOnly, formatMoney } from '../../utils/formatters';
 
 export function CustomerOverviewPage() {
   const { user } = useAuth();
@@ -59,6 +59,7 @@ export function CustomerOverviewPage() {
           <Skeleton className="h-32 w-full" />
         ) : bookings.length === 0 ? (
           <EmptyState
+            embedded
             icon={Ticket}
             title="No bookings yet"
             description="Discover upcoming concerts, tech summits, and workshops to book your first ticket."
@@ -78,7 +79,7 @@ export function CustomerOverviewPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-semibold text-[#111827]">
-                    {formatCurrency(b.totalAmount)}
+                    {formatMoney(b.totalAmount)}
                   </span>
                   <Badge tone={statusBadgeTone(b.status)}>{b.status}</Badge>
                 </div>

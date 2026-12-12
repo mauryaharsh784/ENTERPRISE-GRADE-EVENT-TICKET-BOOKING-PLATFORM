@@ -9,12 +9,12 @@ import {
   Card,
   EmptyState,
   Pagination,
-  Skeleton,
-  statusBadgeTone
+  statusBadgeTone,
+  TableSkeleton
 } from '../../components/ui/Primitives';
 import {
-  formatCurrency,
   formatDateTime,
+  formatMoney,
   getApiErrorMessage,
   triggerBlobDownload
 } from '../../utils/formatters';
@@ -35,35 +35,53 @@ export function AdminPaymentsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-64 w-full" />
+        <TableSkeleton rows={5} />
       ) : payments.length === 0 ? (
         <EmptyState title="No payments recorded" description="Payment records appear as checkouts initiate." />
       ) : (
-        <Card className="p-5 overflow-x-auto space-y-4">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
-              <tr>
-                <th className="py-2 pr-4">Order ID</th>
-                <th className="py-2 pr-4">Payment ID</th>
-                <th className="py-2 pr-4">Customer</th>
-                <th className="py-2 pr-4">Amount</th>
-                <th className="py-2">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {payments.map((p) => (
-                <tr key={p._id}>
-                  <td className="py-3 pr-4 font-mono text-xs">{p.razorpayOrderId}</td>
-                  <td className="py-3 pr-4 font-mono text-xs">{p.razorpayPaymentId || '—'}</td>
-                  <td className="py-3 pr-4 text-[#64748B]">{p.user?.email}</td>
-                  <td className="py-3 pr-4 font-semibold">{formatCurrency(p.amount, p.currency)}</td>
-                  <td className="py-3"><Badge tone={statusBadgeTone(p.status)}>{p.status}</Badge></td>
+        <div className="space-y-4">
+          <div className="md:hidden space-y-3">
+            {payments.map((p) => (
+              <Card key={p._id} className="p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-[#64748B] truncate">{p.razorpayOrderId}</span>
+                  <Badge tone={statusBadgeTone(p.status)}>{p.status}</Badge>
+                </div>
+                <p className="text-xs text-[#64748B] truncate">{p.user?.email}</p>
+                <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB] text-xs">
+                  <span className="font-mono text-[#64748B] truncate">{p.razorpayPaymentId || 'Awaiting payment'}</span>
+                  <span className="font-bold text-sm text-[#111827]">{formatMoney(p.amount, p.currency)}</span>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="hidden md:block p-5 overflow-x-auto space-y-4">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
+                <tr>
+                  <th className="py-2 pr-4">Order ID</th>
+                  <th className="py-2 pr-4">Payment ID</th>
+                  <th className="py-2 pr-4">Customer</th>
+                  <th className="py-2 pr-4">Amount</th>
+                  <th className="py-2">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#E5E7EB]">
+                {payments.map((p) => (
+                  <tr key={p._id}>
+                    <td className="py-3 pr-4 font-mono text-xs">{p.razorpayOrderId}</td>
+                    <td className="py-3 pr-4 font-mono text-xs">{p.razorpayPaymentId || '—'}</td>
+                    <td className="py-3 pr-4 text-[#64748B]">{p.user?.email}</td>
+                    <td className="py-3 pr-4 font-semibold">{formatMoney(p.amount, p.currency)}</td>
+                    <td className="py-3"><Badge tone={statusBadgeTone(p.status)}>{p.status}</Badge></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
           <Pagination meta={data?.meta} onPageChange={setPage} />
-        </Card>
+        </div>
       )}
     </div>
   );
@@ -95,7 +113,7 @@ export function AdminRefundsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-56 w-full" />
+        <TableSkeleton rows={4} />
       ) : refunds.length === 0 ? (
         <EmptyState title="No refund requests" description="Refund requests appear when confirmed paid bookings are cancelled." />
       ) : (
@@ -108,7 +126,7 @@ export function AdminRefundsPage() {
                   <Badge tone={statusBadgeTone(r.status)}>{r.status}</Badge>
                 </div>
                 <p className="font-semibold text-[#111827] mt-1">
-                  {formatCurrency(r.amount, r.currency)} — {r.user?.email}
+                  {formatMoney(r.amount, r.currency)} — {r.user?.email}
                 </p>
                 <p className="text-xs text-[#64748B]">{r.reason || 'Customer cancellation'}</p>
               </div>
@@ -229,32 +247,52 @@ export function AdminReportsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-56 w-full" />
+        <TableSkeleton rows={4} />
+      ) : rows.length === 0 ? (
+        <EmptyState title="No report data yet" description="Event revenue reports will appear once events are created." />
       ) : (
-        <Card className="p-5 overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
-              <tr>
-                <th className="py-2 pr-4">Code</th>
-                <th className="py-2 pr-4">Event</th>
-                <th className="py-2 pr-4">City</th>
-                <th className="py-2 pr-4">Tickets Sold</th>
-                <th className="py-2">Confirmed Revenue</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {rows.map((r) => (
-                <tr key={r._id}>
-                  <td className="py-3 pr-4 font-mono text-xs">{r.eventCode}</td>
-                  <td className="py-3 pr-4 font-medium">{r.title}</td>
-                  <td className="py-3 pr-4 text-[#64748B]">{r.city}</td>
-                  <td className="py-3 pr-4">{r.ticketsSold} / {r.totalCapacity}</td>
-                  <td className="py-3 font-semibold">{formatCurrency(r.confirmedRevenue)}</td>
+        <>
+          <div className="md:hidden space-y-3">
+            {rows.map((r) => (
+              <Card key={r._id} className="p-4 space-y-2">
+                <p className="font-mono text-[11px] text-[#64748B]">{r.eventCode}</p>
+                <p className="font-semibold text-sm text-[#111827]">{r.title}</p>
+                <p className="text-xs text-[#64748B]">{r.city}</p>
+                <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB] text-xs">
+                  <span className="text-[#64748B]">
+                    Sold: {r.ticketsSold} / {r.totalCapacity}
+                  </span>
+                  <span className="font-bold text-sm text-[#111827]">{formatMoney(r.confirmedRevenue)}</span>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="hidden md:block p-5 overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="text-xs uppercase text-[#64748B] border-b border-[#E5E7EB]">
+                <tr>
+                  <th className="py-2 pr-4">Code</th>
+                  <th className="py-2 pr-4">Event</th>
+                  <th className="py-2 pr-4">City</th>
+                  <th className="py-2 pr-4">Tickets Sold</th>
+                  <th className="py-2">Confirmed Revenue</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+              </thead>
+              <tbody className="divide-y divide-[#E5E7EB]">
+                {rows.map((r) => (
+                  <tr key={r._id}>
+                    <td className="py-3 pr-4 font-mono text-xs">{r.eventCode}</td>
+                    <td className="py-3 pr-4 font-medium">{r.title}</td>
+                    <td className="py-3 pr-4 text-[#64748B]">{r.city}</td>
+                    <td className="py-3 pr-4">{r.ticketsSold} / {r.totalCapacity}</td>
+                    <td className="py-3 font-semibold">{formatMoney(r.confirmedRevenue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </>
       )}
     </div>
   );

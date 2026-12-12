@@ -1,23 +1,64 @@
-import { Bell, CalendarDays, LayoutDashboard, LogOut, Menu, Shield, Sparkles, User, X } from 'lucide-react';
-import { useState } from 'react';
+import {
+  Bell,
+  CalendarDays,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Shield,
+  Sparkles,
+  Ticket,
+  User,
+  X
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Button } from '../ui/Primitives';
+import { Badge, Button } from '../ui/Primitives';
 
 export function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [menuOpen]);
+
   const handleLogout = async () => {
+    setMenuOpen(false);
+    setMobileOpen(false);
     await logout();
     navigate('/');
   };
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm font-medium transition-colors ${
+    `text-sm font-medium whitespace-nowrap transition-colors ${
       isActive ? 'text-[#6D4AFF]' : 'text-[#64748B] hover:text-[#111827]'
     }`;
+
+  const initials = (user?.name || 'U')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB]">
@@ -31,7 +72,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
+        <nav className="hidden md:flex items-center gap-6 lg:gap-7" aria-label="Primary navigation">
           <NavLink to="/events" className={navLinkClass}>
             Explore Events
           </NavLink>
@@ -49,49 +90,106 @@ export function Navbar() {
           </NavLink>
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
           {isAuthenticated ? (
             <>
-              {(user.role === 'ORGANIZER' || user.role === 'ADMIN') && (
-                <Link
-                  to="/organizer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#111827] border border-[#E5E7EB]"
-                >
-                  <CalendarDays className="w-3.5 h-3.5 text-[#6D4AFF]" />
-                  Organizer
-                </Link>
-              )}
-              {user.role === 'ADMIN' && (
-                <Link
-                  to="/admin"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#111827] border border-[#E5E7EB]"
-                >
-                  <Shield className="w-3.5 h-3.5 text-[#6D4AFF]" />
-                  Admin
-                </Link>
-              )}
               <Link
                 to="/dashboard/notifications"
                 aria-label="Notifications"
-                className="p-2 rounded-xl text-[#64748B] hover:text-[#111827] hover:bg-[#F8FAFC]"
+                className="p-2 rounded-xl text-[#64748B] hover:text-[#111827] hover:bg-[#F8FAFC] border border-transparent hover:border-[#E5E7EB] transition-colors"
               >
                 <Bell className="w-4 h-4" />
               </Link>
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#6D4AFF] text-white text-sm font-medium hover:bg-[#5B38F2]"
-              >
-                <LayoutDashboard className="w-4 h-4" />
-                Dashboard
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                aria-label="Log out"
-                className="p-2 rounded-xl text-[#64748B] hover:text-[#DC2626] hover:bg-[#F8FAFC]"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
+
+              <div className="relative" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((prev) => !prev)}
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
+                  aria-label="Open workspace menu"
+                  className="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E5E7EB] text-sm font-medium text-[#111827] transition-colors"
+                >
+                  <span className="w-7 h-7 rounded-full bg-[#6D4AFF] text-white text-xs font-bold flex items-center justify-center">
+                    {initials}
+                  </span>
+                  <span className="max-w-[120px] truncate">{user.name}</span>
+                  <span className="hidden lg:inline-flex px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded-full bg-[#6D4AFF]/10 text-[#6D4AFF]">
+                    {user.role}
+                  </span>
+                  <ChevronDown className={`w-3.5 h-3.5 text-[#64748B] transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-64 bg-white border border-[#E5E7EB] rounded-2xl shadow-card py-2 z-50"
+                  >
+                    <div className="px-4 py-2.5 border-b border-[#E5E7EB]">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-[#111827] truncate">{user.name}</p>
+                        <Badge tone="primary">{user.role}</Badge>
+                      </div>
+                      <p className="text-xs text-[#64748B] truncate mt-0.5">{user.email}</p>
+                    </div>
+
+                    <div className="py-1.5 px-1.5 space-y-0.5">
+                      <Link
+                        to="/dashboard"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#111827] hover:bg-[#F8FAFC]"
+                      >
+                        <LayoutDashboard className="w-4 h-4 text-[#6D4AFF]" />
+                        Customer Portal
+                      </Link>
+                      <Link
+                        to="/dashboard/tickets"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#111827] hover:bg-[#F8FAFC]"
+                      >
+                        <Ticket className="w-4 h-4 text-[#64748B]" />
+                        Digital Tickets
+                      </Link>
+                      {(user.role === 'ORGANIZER' || user.role === 'ADMIN') && (
+                        <Link
+                          to="/organizer"
+                          role="menuitem"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#111827] hover:bg-[#F8FAFC]"
+                        >
+                          <CalendarDays className="w-4 h-4 text-[#6D4AFF]" />
+                          Organizer Studio
+                        </Link>
+                      )}
+                      {user.role === 'ADMIN' && (
+                        <Link
+                          to="/admin"
+                          role="menuitem"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#111827] hover:bg-[#F8FAFC]"
+                        >
+                          <Shield className="w-4 h-4 text-[#6D4AFF]" />
+                          Admin Console
+                        </Link>
+                      )}
+                    </div>
+
+                    <div className="pt-1.5 mt-1 border-t border-[#E5E7EB] px-1.5">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-[#DC2626] hover:bg-[#DC2626]/5"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        Sign out
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <>
@@ -145,25 +243,25 @@ export function Navbar() {
                 <Link to="/dashboard" onClick={() => setMobileOpen(false)}>
                   <Button size="sm">
                     <User className="w-4 h-4" />
-                    My Dashboard
+                    Customer Portal
                   </Button>
                 </Link>
                 {(user.role === 'ORGANIZER' || user.role === 'ADMIN') && (
                   <Link to="/organizer" onClick={() => setMobileOpen(false)}>
                     <Button variant="outline" size="sm">
-                      Organizer
+                      Organizer Studio
                     </Button>
                   </Link>
                 )}
                 {user.role === 'ADMIN' && (
                   <Link to="/admin" onClick={() => setMobileOpen(false)}>
                     <Button variant="outline" size="sm">
-                      Admin
+                      Admin Console
                     </Button>
                   </Link>
                 )}
                 <Button variant="ghost" size="sm" onClick={handleLogout}>
-                  Log out
+                  Sign out
                 </Button>
               </>
             ) : (

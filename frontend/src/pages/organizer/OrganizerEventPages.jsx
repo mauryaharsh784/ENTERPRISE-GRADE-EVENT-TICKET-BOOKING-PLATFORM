@@ -12,7 +12,8 @@ import {
   Modal,
   Pagination,
   Skeleton,
-  statusBadgeTone
+  statusBadgeTone,
+  TableSkeleton
 } from '../../components/ui/Primitives';
 import { formatCurrency, formatDateTime, getApiErrorMessage } from '../../utils/formatters';
 
@@ -51,7 +52,7 @@ export function OrganizerEventsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-64 w-full" />
+        <TableSkeleton rows={4} />
       ) : events.length === 0 ? (
         <EmptyState
           icon={Calendar}
@@ -495,7 +496,7 @@ export function OrganizerInventoryPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-56 w-full" />
+        <TableSkeleton rows={4} />
       ) : events.length === 0 ? (
         <EmptyState title="No events to manage" description="Create an event first." />
       ) : (

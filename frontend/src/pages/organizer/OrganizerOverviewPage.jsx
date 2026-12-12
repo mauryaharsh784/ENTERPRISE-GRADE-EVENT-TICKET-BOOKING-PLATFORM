@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calendar, DollarSign, Plus, Tag, Ticket, TrendingUp } from 'lucide-react';
+import { BarChart3, Calendar, DollarSign, Plus, Tag, Ticket, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -8,6 +8,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -16,7 +17,12 @@ import {
 import { toast } from 'sonner';
 import { organizerApi } from '../../api/services';
 import { Button, Card, EmptyState, Skeleton, StatCard } from '../../components/ui/Primitives';
-import { formatCurrency, getApiErrorMessage } from '../../utils/formatters';
+import { formatMoney, getApiErrorMessage } from '../../utils/formatters';
+
+function shortCode(code) {
+  if (!code) return '';
+  return code.replace(/^EVT-/, '').slice(0, 14);
+}
 
 export function OrganizerOverviewPage() {
   const { data, isLoading } = useQuery({
@@ -47,14 +53,19 @@ export function OrganizerOverviewPage() {
         <StatCard label="Total Events" value={kpis.totalEvents || 0} hint={`${kpis.upcomingEvents || 0} upcoming`} icon={Calendar} />
         <StatCard label="Tickets Sold" value={kpis.totalTicketsSold || 0} icon={Ticket} accent="#16A34A" />
         <StatCard label="Available Seats" value={kpis.availableTickets || 0} icon={TrendingUp} accent="#F59E0B" />
-        <StatCard label="Gross Revenue" value={formatCurrency(kpis.totalRevenue || 0)} icon={DollarSign} accent="#6D4AFF" />
+        <StatCard label="Gross Revenue" value={formatMoney(kpis.totalRevenue || 0)} icon={DollarSign} accent="#6D4AFF" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="p-6 space-y-4">
           <h2 className="text-base font-semibold text-[#111827]">Booking &amp; Revenue Trend</h2>
           {bookingTrends.length === 0 ? (
-            <EmptyState title="No trend data yet" description="Booking trends will appear once tickets are booked." />
+            <EmptyState
+              embedded
+              icon={TrendingUp}
+              title="No trend data yet"
+              description="Booking trends will appear once tickets are booked."
+            />
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -62,8 +73,16 @@ export function OrganizerOverviewPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                   <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748B' }} />
                   <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
-                  <Tooltip />
-                  <Area type="monotone" dataKey="revenue" stroke="#6D4AFF" fill="#6D4AFF" fillOpacity={0.14} />
+                  <Tooltip formatter={(val, name) => (name === 'Revenue' ? formatMoney(val) : val)} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Area
+                    type="monotone"
+                    dataKey="revenue"
+                    name="Revenue"
+                    stroke="#6D4AFF"
+                    fill="#6D4AFF"
+                    fillOpacity={0.14}
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -71,19 +90,44 @@ export function OrganizerOverviewPage() {
         </Card>
 
         <Card className="p-6 space-y-4">
-          <h2 className="text-base font-semibold text-[#111827]">Event Performance (Seats Sold)</h2>
+          <h2 className="text-base font-semibold text-[#111827]">Capacity &amp; Seats Sold by Event</h2>
           {eventPerformance.length === 0 ? (
-            <EmptyState title="No events created yet" description="Create your first event to track seat sales." />
+            <EmptyState
+              embedded
+              icon={BarChart3}
+              title="No events created yet"
+              description="Create your first event to track seat sales."
+            />
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={eventPerformance}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                  <XAxis dataKey="eventCode" tick={{ fontSize: 11, fill: '#64748B' }} />
+                  <XAxis
+                    dataKey="eventCode"
+                    interval={0}
+                    tickFormatter={shortCode}
+                    tick={{ fontSize: 11, fill: '#64748B' }}
+                  />
                   <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
-                  <Tooltip />
-                  <Bar dataKey="sold" name="Sold" fill="#6D4AFF" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="available" name="Available" fill="#CBD5E1" radius={[6, 6, 0, 0]} />
+                  <Tooltip
+                    labelFormatter={(_label, payload) => payload?.[0]?.payload?.title || _label}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar
+                    dataKey="sold"
+                    stackId="capacity"
+                    name="Seats Sold"
+                    fill="#6D4AFF"
+                    radius={[0, 0, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="available"
+                    stackId="capacity"
+                    name="Remaining Capacity"
+                    fill="#CBD5E1"
+                    radius={[6, 6, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -142,15 +186,21 @@ export function OrganizerAnalyticsPage() {
       <Card className="p-6 space-y-4">
         <h2 className="text-base font-semibold text-[#111827]">Tickets &amp; Revenue Timeline</h2>
         {bookingTrends.length === 0 ? (
-          <EmptyState title="No booking timeline yet" description="Charts populate as bookings arrive." />
+          <EmptyState
+            embedded
+            icon={BarChart3}
+            title="No booking timeline yet"
+            description="Charts populate as bookings arrive."
+          />
         ) : (
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={bookingTrends}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748B' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
+                <Tooltip formatter={(val, name) => (name === 'Revenue' ? formatMoney(val) : val)} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="revenue" name="Revenue" fill="#6D4AFF" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="tickets" name="Tickets" fill="#16A34A" radius={[6, 6, 0, 0]} />
               </BarChart>
@@ -223,7 +273,7 @@ export function OrganizerAnalyticsPage() {
                   <div>
                     <p className="font-mono font-semibold text-[#111827]">{c.code}</p>
                     <p className="text-xs text-[#64748B]">
-                      {c.discountType === 'PERCENTAGE' ? `${c.discountValue}% off` : formatCurrency(c.discountValue)} • Used {c.usedCount}x
+                      {c.discountType === 'PERCENTAGE' ? `${c.discountValue}% off` : formatMoney(c.discountValue)} • Used {c.usedCount}x
                     </p>
                   </div>
                 </div>
