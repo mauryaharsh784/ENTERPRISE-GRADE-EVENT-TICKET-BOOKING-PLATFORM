@@ -15,7 +15,7 @@ Online event ticketing platforms must guarantee strict data integrity under high
 ---
 
 ## 3. Key Features
-- **Public Event Discovery**: Editorial light-theme homepage, full-text + multi-filter search (category, venue/city, date range, price range, sort, pagination), featured & trending collections, event details, reviews, waitlist, and similar event recommendations.
+- **Public Event Discovery**: Editorial light-theme homepage, full-text + multi-filter search (category, venue/city, date range, price range, free/paid, weekend, sort, pagination), featured & trending collections, event details, reviews, waitlist, similar event recommendations, newsletter digest subscription (`POST /api/newsletter/subscribe`), and support/legal documentation (`/help`, `/faq`, `/privacy`, `/terms`, `/cancellation-policy`, `/refund-policy`).
 - **Transactional Booking Engine**: Atomic conditional MongoDB inventory updates (`availableSeats >= quantity`), optional MongoDB Replica Set multi-document transactions, idempotency keys, server-side price snapshots, promo code discounts, and 15-minute reservation expiry sweeps.
 - **Razorpay Test Mode Integration**: Server-controlled order creation, HMAC-SHA256 payment signature verification (`crypto.timingSafeEqual`), idempotent callbacks/webhooks, automatic seat release on payment failure, and `REFUND_PENDING -> REFUNDED` workflows.
 - **Digital Tickets (QR + PDF)**: Cryptographically signed opaque QR payloads (no PII or secrets in QR codes), downloadable styled PDF tickets (`pdfkit`), and organizer QR check-in verification preventing duplicate ticket redemption.
@@ -77,7 +77,7 @@ Detailed specifications are maintained in the repository root:
 ---
 
 ## 7. Database Design
-Core collections: `User`, `OrganizerApplication`, `Category`, `Event`, `Booking`, `Ticket`, `Payment`, `Refund`, `Notification`, `Wishlist`, `Review`, `Coupon`, `Waitlist`, `PlatformSetting`, `AuditLog`.
+Core collections: `User`, `OrganizerApplication`, `Category`, `Event`, `Booking`, `Ticket`, `Payment`, `Refund`, `Notification`, `Wishlist`, `Review`, `Coupon`, `Waitlist`, `NewsletterSubscriber`, `PlatformSetting`, `AuditLog`.
 - See [DATABASE_DESIGN.md](DATABASE_DESIGN.md) for full field definitions, compound indexes, text indexes, `2dsphere` location index, and partial unique indexes (`idempotencyKey`, `razorpayPaymentId`).
 
 ---
@@ -155,7 +155,7 @@ All endpoints return a uniform JSON envelope:
 cd backend
 cp .env.example .env
 npm install
-npm run seed   # Seeds Admin, Demo Organizer, Demo Customer, Categories, Events & Coupon
+npm run seed   # Idempotently seeds Admin, Demo Organizer, Demo Customer, 10 Categories, 26 Future Demo Events & Coupon
 npm run dev
 ```
 
@@ -178,8 +178,8 @@ npm test
 npm run test:coverage
 ```
 **Observed Test Results**:
-- **8 / 8 suites passed, 40 / 40 tests passed** (`health`, `auth`, `categories`, `events`, `bookings`, `payments`, `tickets`, `platform`).
-- **Measured Coverage (`jest --coverage`)**: `68.43%` Statements | `49.84%` Branches | `69.68%` Functions | `69.60%` Lines (`src/models` 98.88%, `src/validators` 95.65%, `pdf.service.js` 100%, `ticket.service.js` 82.69%).
+- **9 / 9 suites passed, 57 / 57 tests passed** (`health`, `auth`, `categories`, `events`, `bookings`, `payments`, `tickets`, `platform`, `securityHardening`).
+- *Earlier baseline coverage (`jest --coverage` on 40 tests before Priority 1 & UI polish additions)*: `68.43%` Statements | `49.84%` Branches | `69.68%` Functions | `69.60%` Lines (`src/models` 98.88%, `src/validators` 95.65%, `pdf.service.js` 100%, `ticket.service.js` 82.69%).
 
 ### Frontend (Vitest + React Testing Library)
 ```bash
@@ -188,8 +188,8 @@ npm test
 npm run test:coverage
 ```
 **Observed Test Results**:
-- **8 / 8 test files passed, 23 / 23 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`).
-- **Measured Coverage (`vitest --coverage`)**: `44.31%` Statements | `70.25%` Branches | `30.57%` Functions | `44.31%` Lines (`ProtectedRoute.jsx` 100%, `EventCard.jsx` 94.84%, `ExploreEventsPage.jsx` 91.54%, `HomePage.jsx` 80.43%).
+- **9 / 9 test files passed, 29 / 29 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`, `uiPolishRegression`).
+- *Earlier baseline coverage (`vitest --coverage` on 23 tests before UI polish additions)*: `44.31%` Statements | `70.25%` Branches | `30.57%` Functions | `44.31%` Lines (`ProtectedRoute.jsx` 100%, `EventCard.jsx` 94.84%, `ExploreEventsPage.jsx` 91.54%, `HomePage.jsx` 80.43%).
 
 ---
 
