@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Minus,
   Plus,
+  ShieldCheck,
   Star,
   Tag,
   Ticket,
@@ -26,6 +27,7 @@ import {
   wishlistApi
 } from '../../api/services';
 import { EventCard, getResponsiveEventGridClass } from '../../components/events/EventCard';
+import { FaqAccordion } from '../../components/ui/FaqAccordion';
 import {
   Badge,
   Button,
@@ -80,6 +82,12 @@ export function EventDetailsPage() {
     enabled: isAuthenticated
   });
 
+  const { data: relatedRes } = useQuery({
+    queryKey: ['events', 'related-upcoming'],
+    queryFn: () => eventsApi.search({ limit: 4 }),
+    enabled: Boolean(id)
+  });
+
   useEffect(() => {
     if (isAuthenticated && id) {
       usersApi.recordView(id).catch(() => {});
@@ -88,6 +96,9 @@ export function EventDetailsPage() {
 
   const event = eventRes?.data;
   const similarEvents = similarRes?.data || [];
+  const relatedEvents = (relatedRes?.data || [])
+    .filter((ev) => ev._id !== id && !similarEvents.some((s) => s._id === ev._id))
+    .slice(0, 3);
   const reviewsData = reviewsRes?.data || { reviews: [], averageRating: 0, reviewCount: 0 };
   const isWishlisted = (wishlistRes?.data || []).some((w) => w.event?._id === id);
 
@@ -266,8 +277,27 @@ export function EventDetailsPage() {
   const discount = appliedCoupon?.discountAmount || 0;
   const totalPayable = Math.max(0, subtotal - discount);
 
+  const eventFaqs = [
+    {
+      q: 'How do I receive my tickets after booking?',
+      a: 'Confirmed bookings immediately generate unique digital tickets with QR codes and a downloadable PDF pass inside My Bookings and Digital Tickets.'
+    },
+    {
+      q: 'Can I cancel my booking if my plans change?',
+      a: 'Yes. Confirmed bookings can be cancelled any time before the scheduled event start time from your Customer Dashboard. Cancelled seats automatically return to event inventory.'
+    },
+    {
+      q: 'Are promo codes or group quantities supported?',
+      a: 'You can select up to 20 seats per booking (subject to live availability) and apply valid event promo codes in the booking summary before checkout.'
+    },
+    {
+      q: 'How is checkout protected?',
+      a: 'Paid bookings are processed through Razorpay checkout with server-side signature verification, and unpaid reservation holds expire automatically without holding seats permanently.'
+    }
+  ];
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-28 lg:pb-12 space-y-10">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B]">
         <Link to="/" className="hover:text-[#111827] transition-colors">
@@ -295,17 +325,34 @@ export function EventDetailsPage() {
       </nav>
 
       {/* Hero Banner */}
-      <div className="relative rounded-3xl overflow-hidden border border-[#E5E7EB] bg-[#F8FAFC] aspect-[21/9] max-h-[420px]">
+      <div className="relative rounded-3xl overflow-hidden border border-[#E5E7EB] bg-[#F8FAFC] aspect-[16/9] sm:aspect-[21/9] max-h-[440px]">
         <img
           src={event.bannerUrl || FALLBACK_BANNER}
           alt={event.title}
+          onError={(e) => {
+            if (e.currentTarget.src !== FALLBACK_BANNER) {
+              e.currentTarget.src = FALLBACK_BANNER;
+            }
+          }}
           className="w-full h-full object-cover"
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent"
+        />
+        <div className="absolute top-4 left-4 flex items-center gap-2">
+          {event.isFeatured && (
+            <Badge className="!bg-[#6D4AFF] !text-white !border-[#6D4AFF] shadow-sm">
+              Featured Experience
+            </Badge>
+          )}
+        </div>
         <div className="absolute top-4 right-4 flex items-center gap-2">
           <button
             type="button"
+            aria-label={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
             onClick={() => wishlistMutation.mutate()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 border border-[#E5E7EB] text-xs font-semibold text-[#111827] shadow-sm hover:bg-white"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 border border-[#E5E7EB] text-xs font-semibold text-[#111827] shadow-sm hover:bg-white transition-colors"
           >
             <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-[#DC2626] text-[#DC2626]' : ''}`} />
             {isWishlisted ? 'Saved' : 'Save'}
@@ -357,10 +404,10 @@ export function EventDetailsPage() {
 
           {event.organizer && (
             <Card className="p-5 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#6D4AFF]/10 text-[#6D4AFF] flex items-center justify-center font-bold text-lg">
+              <div className="w-12 h-12 rounded-2xl bg-[#6D4AFF]/10 text-[#6D4AFF] flex items-center justify-center font-bold text-lg shrink-0">
                 {(event.organizer.organizationName || event.organizer.name || 'O').slice(0, 1)}
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs uppercase tracking-wider text-[#64748B] flex items-center gap-1">
                   <UserCheck className="w-3.5 h-3.5 text-[#16A34A]" /> Verified Organizer
                 </p>
@@ -371,6 +418,27 @@ export function EventDetailsPage() {
               </div>
             </Card>
           )}
+
+          {/* Cancellation & Trust Summary */}
+          <Card className="p-5 bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#6D4AFF] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div className="text-sm space-y-1">
+                <p className="font-semibold text-[#111827]">Flexible Pre-Event Cancellation &amp; Instant Passes</p>
+                <p className="text-xs text-[#64748B] leading-relaxed">
+                  Cancel anytime before the event start time directly from your dashboard. Digital QR &amp; PDF tickets are issued immediately after confirmation.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/cancellation-policy"
+              className="text-xs font-semibold text-[#6D4AFF] hover:underline shrink-0"
+            >
+              Read policy →
+            </Link>
+          </Card>
 
           {/* Reviews Section */}
           <div className="space-y-5 pt-4 border-t border-[#E5E7EB]">
@@ -452,10 +520,16 @@ export function EventDetailsPage() {
               )}
             </div>
           </div>
+
+          {/* Event FAQs */}
+          <div className="space-y-4 pt-4 border-t border-[#E5E7EB]">
+            <h2 className="text-xl font-bold text-[#111827]">Booking &amp; Event FAQs</h2>
+            <FaqAccordion items={eventFaqs} />
+          </div>
         </div>
 
         {/* Sticky Booking Panel */}
-        <div className="lg:sticky lg:top-24">
+        <div id="booking-panel" className="lg:sticky lg:top-24">
           <Card className="p-6 space-y-5 shadow-card">
             <div className="flex items-baseline justify-between border-b border-[#E5E7EB] pb-4">
               <div>
@@ -595,6 +669,71 @@ export function EventDetailsPage() {
           </div>
         </section>
       )}
+
+      {/* Related Upcoming Events */}
+      {relatedEvents.length > 0 && (
+        <section className="space-y-6 pt-6 border-t border-[#E5E7EB]">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="text-2xl font-bold text-[#111827]">More Upcoming Experiences</h2>
+            <Link to="/events" className="text-sm font-semibold text-[#6D4AFF] hover:underline">
+              Explore all →
+            </Link>
+          </div>
+          <div className={getResponsiveEventGridClass(Math.min(relatedEvents.length, 3))}>
+            {relatedEvents.map((ev) => (
+              <EventCard key={ev._id} event={ev} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Mobile Sticky Bottom Booking CTA Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E5E7EB] px-4 py-3 shadow-[0_-6px_24px_-6px_rgba(17,24,39,0.12)]">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-[#64748B]">
+              {isBookable
+                ? `${quantity} × ${formatCurrency(event.ticketPrice, event.currency)}`
+                : 'Ticket availability'}
+            </p>
+            <p className="text-base font-bold text-[#111827] truncate">
+              {isBookable
+                ? formatCurrency(totalPayable, event.currency)
+                : isSoldOut
+                  ? 'Sold Out'
+                  : 'Booking Closed'}
+            </p>
+          </div>
+          {isBookable ? (
+            <Button
+              size="md"
+              loading={bookingBusy}
+              onClick={handleBookNow}
+              className="shrink-0"
+            >
+              <Ticket className="w-4 h-4" />
+              {totalPayable === 0 ? 'Confirm Free' : 'Book Seats'}
+            </Button>
+          ) : isSoldOut && !isPast && event.status === 'PUBLISHED' ? (
+            <Button
+              variant="outline"
+              size="md"
+              loading={waitlistMutation.isPending}
+              onClick={() => {
+                if (!isAuthenticated) return navigate('/login');
+                waitlistMutation.mutate();
+              }}
+              className="shrink-0"
+            >
+              Join Waitlist
+            </Button>
+          ) : (
+            <Button size="md" disabled className="shrink-0">
+              Unavailable
+            </Button>
+          )}
+        </div>
+      </div>
 
       {/* Booking Outcome Modal */}
       <Modal

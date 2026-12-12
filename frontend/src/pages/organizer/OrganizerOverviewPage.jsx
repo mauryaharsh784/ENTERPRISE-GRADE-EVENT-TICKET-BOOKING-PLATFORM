@@ -101,11 +101,11 @@ export function OrganizerOverviewPage() {
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={eventPerformance}>
+                <BarChart data={eventPerformance.slice(0, 8)}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                   <XAxis
                     dataKey="eventCode"
-                    interval={0}
+                    interval="preserveStartEnd"
                     tickFormatter={shortCode}
                     tick={{ fontSize: 11, fill: '#64748B' }}
                   />

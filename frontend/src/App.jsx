@@ -18,12 +18,14 @@ import {
   UserCheck,
   Users
 } from 'lucide-react';
+import { MotionConfig } from 'framer-motion';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { PublicLayout } from './components/layout/PublicLayout';
+import { ScrollToTop } from './components/layout/ScrollHelpers';
 import { Skeleton } from './components/ui/Primitives';
 import { AuthProvider } from './context/AuthContext';
 import { HomePage } from './pages/public/HomePage';
@@ -38,6 +40,12 @@ const FeaturedEventsPage = lazyNamed(() => import('./pages/public/CollectionPage
 const TrendingEventsPage = lazyNamed(() => import('./pages/public/CollectionPages'), 'TrendingEventsPage');
 const AboutPage = lazyNamed(() => import('./pages/public/CollectionPages'), 'AboutPage');
 const ContactPage = lazyNamed(() => import('./pages/public/CollectionPages'), 'ContactPage');
+const HelpCenterPage = lazyNamed(() => import('./pages/public/SupportLegalPages'), 'HelpCenterPage');
+const FaqPage = lazyNamed(() => import('./pages/public/SupportLegalPages'), 'FaqPage');
+const PrivacyPolicyPage = lazyNamed(() => import('./pages/public/SupportLegalPages'), 'PrivacyPolicyPage');
+const TermsPage = lazyNamed(() => import('./pages/public/SupportLegalPages'), 'TermsPage');
+const CancellationPolicyPage = lazyNamed(() => import('./pages/public/SupportLegalPages'), 'CancellationPolicyPage');
+const RefundPolicyPage = lazyNamed(() => import('./pages/public/SupportLegalPages'), 'RefundPolicyPage');
 const LoginPage = lazyNamed(() => import('./pages/public/AuthPages'), 'LoginPage');
 const RegisterPage = lazyNamed(() => import('./pages/public/AuthPages'), 'RegisterPage');
 const ForgotPasswordPage = lazyNamed(() => import('./pages/public/AuthPages'), 'ForgotPasswordPage');
@@ -125,8 +133,10 @@ const adminNav = [
 
 export function AppRoutes() {
   return (
-    <Suspense fallback={<RouteFallback />}>
-      <Routes>
+    <MotionConfig reducedMotion="user">
+      <ScrollToTop />
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
         {/* Public Routes */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
@@ -137,6 +147,12 @@ export function AppRoutes() {
           <Route path="/trending" element={<TrendingEventsPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/help" element={<HelpCenterPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/cancellation-policy" element={<CancellationPolicyPage />} />
+          <Route path="/refund-policy" element={<RefundPolicyPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -222,7 +238,8 @@ export function AppRoutes() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </Suspense>
+      </Suspense>
+    </MotionConfig>
   );
 }
 

@@ -257,7 +257,7 @@ export function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-[#111827]">Notifications</h1>
           <p className="text-sm text-[#64748B]">Booking confirmations, cancellations, and platform alerts.</p>
@@ -278,11 +278,11 @@ export function NotificationsPage() {
           {notifications.map((n) => (
             <Card
               key={n._id}
-              className={`p-4 flex items-start justify-between gap-4 ${
+              className={`p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 ${
                 n.isRead ? 'opacity-75' : 'border-[#6D4AFF]/40 bg-[#6D4AFF]/[0.02]'
               }`}
             >
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-semibold text-[#111827]">{n.title}</h3>
                   {!n.isRead && <Badge tone="primary">New</Badge>}
@@ -365,12 +365,12 @@ export function AccountSettingsPage() {
         <p className="text-sm text-[#64748B]">Security, email verification, and password management.</p>
       </div>
 
-      <Card className="p-6 flex items-center justify-between gap-4">
-        <div className="space-y-1">
+      <Card className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1 min-w-0">
           <h2 className="font-semibold text-[#111827] flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#6D4AFF]" /> Email Verification Status
+            <ShieldCheck className="w-4 h-4 text-[#6D4AFF] shrink-0" /> Email Verification Status
           </h2>
-          <p className="text-sm text-[#64748B]">{user?.email}</p>
+          <p className="text-sm text-[#64748B] truncate">{user?.email}</p>
         </div>
         {user?.isEmailVerified ? (
           <Badge tone="success">Verified</Badge>
