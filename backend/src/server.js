@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { assertRequiredSecrets, env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
+import { startReservationExpiryJob, stopReservationExpiryJob } from './jobs/reservationExpiry.job.js';
 import { logger } from './utils/logger.js';
 
 async function bootstrap() {
@@ -8,12 +9,14 @@ async function bootstrap() {
   await connectDatabase(env.mongodbUri);
 
   const app = createApp();
+  startReservationExpiryJob();
   const server = app.listen(env.port, () => {
     logger.info(`Eventify backend listening on port ${env.port}`, { env: env.nodeEnv });
   });
 
   const shutdown = async (signal) => {
     logger.info(`Received ${signal}, shutting down gracefully...`);
+    stopReservationExpiryJob();
     server.close(async () => {
       await disconnectDatabase();
       process.exit(0);

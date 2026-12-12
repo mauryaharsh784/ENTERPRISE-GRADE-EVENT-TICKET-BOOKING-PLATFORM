@@ -1,48 +1,75 @@
 import { Router } from 'express';
+import { z } from 'zod';
+import * as adminController from '../controllers/admin.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { requireRoles } from '../middleware/role.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
-import { ROLES } from '../constants/roles.js';
-import User from '../models/User.js';
-import { processRefund } from '../services/payment.service.js';
+import { ORGANIZER_APPLICATION_STATUS, ROLES, USER_STATUS } from '../constants/roles.js';
+import { EVENT_STATUS } from '../constants/statuses.js';
 import { processRefundSchema } from '../validators/payment.validator.js';
-import { sendSuccess } from '../utils/ApiResponse.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
-import { buildPaginationMeta, parsePagination } from '../utils/pagination.js';
+
+const updateUserStatusSchema = z.object({
+  status: z.enum(Object.values(USER_STATUS))
+});
+
+const reviewOrgAppSchema = z.object({
+  status: z.enum([ORGANIZER_APPLICATION_STATUS.APPROVED, ORGANIZER_APPLICATION_STATUS.REJECTED]),
+  rejectionReason: z.string().trim().max(500).optional()
+});
+
+const updateEventFlagsSchema = z.object({
+  isFeatured: z.boolean().optional(),
+  isTrending: z.boolean().optional(),
+  status: z.enum(Object.values(EVENT_STATUS)).optional()
+});
+
+const broadcastSchema = z.object({
+  title: z.string().trim().min(3).max(120),
+  message: z.string().trim().min(5).max(1000),
+  targetRole: z.enum(Object.values(ROLES)).optional()
+});
+
+const updateSettingsSchema = z.object({
+  platformName: z.string().trim().min(2).max(80).optional(),
+  supportEmail: z.string().trim().email().optional(),
+  bookingReservationMinutes: z.coerce.number().int().min(5).max(60).optional(),
+  platformFeePercent: z.coerce.number().min(0).max(30).optional(),
+  allowOrganizerApplications: z.boolean().optional(),
+  featuredBannerTitle: z.string().trim().max(160).optional(),
+  featuredBannerSubtitle: z.string().trim().max(300).optional(),
+  maintenanceMode: z.boolean().optional()
+});
 
 const router = Router();
-
 router.use(authenticate, requireRoles(ROLES.ADMIN));
 
-router.get(
-  '/users',
-  asyncHandler(async (req, res) => {
-    const { page, limit, skip } = parsePagination(req.query);
-    const [users, total] = await Promise.all([
-      User.find({}).sort({ createdAt: -1 }).skip(skip).limit(limit),
-      User.countDocuments({})
-    ]);
-
-    return sendSuccess(res, {
-      statusCode: 200,
-      message: 'Users fetched successfully',
-      data: users,
-      meta: buildPaginationMeta({ page, limit, total })
-    });
-  })
+router.get('/overview', adminController.getOverview);
+router.get('/users', adminController.listUsers);
+router.patch('/users/:id/status', validate(updateUserStatusSchema), adminController.updateUserStatus);
+router.get('/organizer-applications', adminController.listOrganizerApplications);
+router.patch(
+  '/organizer-applications/:id',
+  validate(reviewOrgAppSchema),
+  adminController.reviewOrganizerApplication
 );
-
+router.get('/events', adminController.listAllEvents);
+router.patch('/events/:id/flags', validate(updateEventFlagsSchema), adminController.updateEventFlags);
+router.get('/bookings', adminController.listAllBookings);
+router.get('/payments', adminController.listAllPayments);
+router.get('/refunds', adminController.listAllRefunds);
 router.patch(
   '/refunds/:id/process',
   validate(processRefundSchema),
-  asyncHandler(async (req, res) => {
-    const result = await processRefund(req.params.id, req.user, req.body);
-    return sendSuccess(res, {
-      statusCode: 200,
-      message: 'Refund processed successfully',
-      data: result
-    });
-  })
+  adminController.handleProcessRefund
 );
+router.post(
+  '/notifications/broadcast',
+  validate(broadcastSchema),
+  adminController.broadcastNotification
+);
+router.get('/reports', adminController.getReports);
+router.get('/settings', adminController.getSettings);
+router.put('/settings', validate(updateSettingsSchema), adminController.updateSettings);
+router.get('/audit-logs', adminController.listAuditLogs);
 
 export default router;
