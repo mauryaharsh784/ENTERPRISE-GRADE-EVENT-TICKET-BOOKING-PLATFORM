@@ -378,9 +378,9 @@ export function DigitalTicketsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {tickets.map((t) => (
-            <Card key={t._id} className="overflow-hidden flex flex-col justify-between">
+            <Card key={t._id} className="overflow-hidden flex flex-col justify-between shadow-card hover:shadow-elevated transition-shadow">
               {/* Top Pass Header */}
-              <div className="bg-[#6D4AFF] text-white px-5 py-3.5 flex items-center justify-between gap-2">
+              <div className="bg-gradient-to-r from-[#6D4AFF] to-[#8B5CF6] text-white px-5 py-3.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 opacity-90" />
                   <span className="text-[11px] font-bold uppercase tracking-widest">
@@ -474,13 +474,20 @@ export function DigitalTicketsPage() {
         open={Boolean(qrModal)}
         onClose={() => setQrModal(null)}
         title={`Ticket Pass • ${qrModal?.ticket?.ticketCode || ''}`}
+        footer={
+          qrModal ? (
+            <Button size="sm" onClick={() => handleDownloadPdf(qrModal.ticket)}>
+              <Download className="w-3.5 h-3.5" /> Download PDF Pass
+            </Button>
+          ) : null
+        }
       >
         {qrModal && (
           <div className="text-center space-y-4">
             <img
               src={qrModal.qrCodeDataUrl}
               alt="Ticket QR Code"
-              className="w-52 h-52 mx-auto border border-[#E5E7EB] rounded-2xl p-2 bg-white"
+              className="w-56 h-56 mx-auto border border-[#E5E7EB] rounded-2xl p-3 bg-white shadow-soft"
             />
             <div className="text-sm">
               <p className="font-semibold text-[#111827]">{qrModal.ticket.event?.title}</p>

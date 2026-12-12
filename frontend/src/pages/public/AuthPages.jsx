@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, Lock, Mail, Phone, Sparkles, User } from 'lucide-react';
+import { CheckCircle2, Lock, Mail, Phone, QrCode, ShieldCheck, Sparkles, Ticket, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -37,17 +37,61 @@ const resetSchema = z.object({
 
 function AuthShell({ title, subtitle, children }) {
   return (
-    <div className="min-h-[calc(100vh-4.25rem)] flex items-center justify-center px-4 py-8 bg-gradient-to-b from-[#F8FAFC] to-white">
-      <Card className="w-full max-w-md p-7 sm:p-8 space-y-5 shadow-card">
-        <div className="text-center space-y-1.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#6D4AFF]/10 text-[#6D4AFF] flex items-center justify-center mx-auto">
-            <Sparkles className="w-5 h-5" />
+    <div className="min-h-[calc(100vh-4.25rem)] bg-gradient-to-br from-[#F3F1FF]/60 via-white to-[#F8FAFC] flex items-center py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Desktop Editorial Trust Panel */}
+        <div className="hidden lg:flex lg:col-span-6 flex-col justify-between p-8 rounded-3xl bg-white border border-[#E5E7EB] shadow-soft space-y-6">
+          <div className="space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F1FF] text-[#6D4AFF] text-xs font-semibold">
+              <Sparkles className="w-3.5 h-3.5" /> Eventify Member Access
+            </span>
+            <h2 className="text-3xl font-extrabold text-[#111827] tracking-[-0.025em] leading-tight">
+              Your front-row pass to concerts, summits &amp; workshops.
+            </h2>
+            <p className="text-sm text-[#64748B] leading-relaxed">
+              Manage bookings, open instant QR passes, track refunds, or apply to host live experiences from one clean account.
+            </p>
           </div>
-          <h1 className="text-2xl font-bold text-[#111827]">{title}</h1>
-          <p className="text-sm text-[#64748B]">{subtitle}</p>
+
+          <div className="rounded-2xl overflow-hidden border border-[#E5E7EB] aspect-[16/9] bg-[#F8FAFC]">
+            <img
+              src="https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=900&q=80"
+              alt="Guests enjoying an evening concert experience"
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 pt-1">
+            {[
+              { icon: QrCode, label: 'QR Passes' },
+              { icon: ShieldCheck, label: 'Safe Checkout' },
+              { icon: Ticket, label: 'Easy Cancels' }
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.label} className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-center space-y-1">
+                  <Icon className="w-4 h-4 text-[#6D4AFF] mx-auto" />
+                  <p className="text-xs font-semibold text-[#111827]">{item.label}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-        {children}
-      </Card>
+
+        {/* Form Card */}
+        <div className="lg:col-span-6 w-full max-w-md mx-auto">
+          <Card className="w-full p-7 sm:p-8 space-y-5 shadow-elevated">
+            <div className="text-center space-y-1.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#F3F1FF] text-[#6D4AFF] flex items-center justify-center mx-auto">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <h1 className="text-2xl font-bold text-[#111827]">{title}</h1>
+              <p className="text-sm text-[#64748B]">{subtitle}</p>
+            </div>
+            {children}
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

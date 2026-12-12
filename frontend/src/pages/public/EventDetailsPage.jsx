@@ -26,7 +26,7 @@ import {
   usersApi,
   wishlistApi
 } from '../../api/services';
-import { EventCard, getResponsiveEventGridClass } from '../../components/events/EventCard';
+import { AdaptiveEventCollection } from '../../components/events/EventCard';
 import { FaqAccordion } from '../../components/ui/FaqAccordion';
 import {
   Badge,
@@ -366,7 +366,6 @@ export function EventDetailsPage() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               {event.category?.name && <Badge tone="primary">{event.category.name}</Badge>}
-              <Badge>{event.eventCode}</Badge>
               {isSoldOut && <Badge tone="error">Sold Out</Badge>}
               {event.status === 'CANCELLED' && <Badge tone="error">Cancelled</Badge>}
               {isPast && <Badge tone="warning">Past Event</Badge>}
@@ -662,11 +661,7 @@ export function EventDetailsPage() {
       {similarEvents.length > 0 && (
         <section className="space-y-6 pt-6 border-t border-[#E5E7EB]">
           <h2 className="text-2xl font-bold text-[#111827]">Similar Events You May Like</h2>
-          <div className={getResponsiveEventGridClass(Math.min(similarEvents.length, 3))}>
-            {similarEvents.slice(0, 3).map((ev) => (
-              <EventCard key={ev._id} event={ev} />
-            ))}
-          </div>
+          <AdaptiveEventCollection events={similarEvents.slice(0, 3)} />
         </section>
       )}
 
@@ -679,11 +674,7 @@ export function EventDetailsPage() {
               Explore all →
             </Link>
           </div>
-          <div className={getResponsiveEventGridClass(Math.min(relatedEvents.length, 3))}>
-            {relatedEvents.map((ev) => (
-              <EventCard key={ev._id} event={ev} />
-            ))}
-          </div>
+          <AdaptiveEventCollection events={relatedEvents} />
         </section>
       )}
 
