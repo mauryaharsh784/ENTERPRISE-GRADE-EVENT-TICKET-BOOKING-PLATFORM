@@ -27,10 +27,10 @@ Online event ticketing platforms must guarantee strict data integrity under high
 ---
 
 ## 4. Technology Stack
-- **Frontend**: React 18, Vite, Tailwind CSS (Light-Theme Design Tokens), React Router DOM, Axios, TanStack Query, React Hook Form, Zod, Framer Motion, Recharts, Lucide React, Sonner.
+- **Frontend**: React 18, Vite 7, Tailwind CSS (Light-Theme Design Tokens), React Router DOM, Axios, TanStack Query, React Hook Form, Zod, Framer Motion, Recharts, Lucide React, Sonner.
 - **Backend**: Node.js (ES Modules), Express.js, Mongoose ODM, JWT (`jsonwebtoken`), `bcrypt`, Zod, Helmet, `express-rate-limit`, Morgan, Multer, Razorpay SDK, Nodemailer, QRCode, PDFKit, Cloudinary.
 - **Database**: MongoDB (v8.2+ persistent storage; Replica Set `rs0` scripts & Docker Compose included).
-- **Testing**: Backend Jest + Supertest against persistent `eventify_test` MongoDB database; Frontend Vitest + React Testing Library + JSDOM.
+- **Testing**: Backend Jest + Supertest against persistent `eventify_test` MongoDB database; Frontend Vitest 5 + React Testing Library + JSDOM 31.
 
 ---
 
@@ -189,7 +189,10 @@ npm run test:coverage
 ```
 **Observed Test Results**:
 - **9 / 9 test files passed, 32 / 32 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`, `uiPolishRegression`).
-- **Dependency Security (`npm audit --omit=dev`)**: **0 production vulnerabilities** in both `backend/` (`bcrypt@^6.0.0`, `mongoose@^9.13.4` / `mongodb@~7.9`, `nodemailer@^10.6.6`, `zod@^4.6.7`) and `frontend/` (`zod@^4.6.7`, `@hookform/resolvers@^7.0.15`, `react-hook-form@^7.55.0`); remaining advisories exist solely inside offline dev/test/build tooling (`jest`/`eslint`/`vite`/`vitest`).
+- **Dependency Security**:
+  - `npm audit --omit=dev`: **0 production vulnerabilities** in both `backend/` (`bcrypt@^6.0.0`, `mongoose@^9.13.4`, `nodemailer@^10.6.6`, `zod@^4.6.7`, `multer@^2.5.0`) and `frontend/` (`zod@^4.6.7`, `@hookform/resolvers@^7.0.15`, `react-hook-form@^7.93.0`).
+  - `frontend/` full `npm audit`: **0 vulnerabilities** across all production and dev dependencies (`vite@^7.3.8`, `@vitejs/plugin-react@^5.2.0`, `vitest@^5.1.2`, `jsdom@^31.2.0`).
+  - `backend/` full `npm audit`: **20 moderate dev-only advisories** strictly within offline dev/test dependencies (`glob <=14.0.5` under `jest@29.7.0`, where `npm audit fix --force` proposes an incompatible downgrade to `jest@19`, and `minimatch` under `nodemon@3.1.14`), neither of which is installed or executed in production (`render.yaml` runs `node src/server.js`).
 - *Earlier baseline coverage (`vitest --coverage` on 23 tests before UI polish additions)*: `44.31%` Statements | `70.25%` Branches | `30.57%` Functions | `44.31%` Lines (`ProtectedRoute.jsx` 100%, `EventCard.jsx` 94.84%, `ExploreEventsPage.jsx` 91.54%, `HomePage.jsx` 80.43%).
 
 ---
