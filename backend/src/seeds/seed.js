@@ -185,11 +185,10 @@ async function seed() {
   ];
 
   for (const ev of sampleEvents) {
-    await Event.findOneAndUpdate(
-      { eventCode: ev.eventCode },
-      { $setOnInsert: ev },
-      { upsert: true, new: true }
-    );
+    const existingEvent = await Event.findOne({ eventCode: ev.eventCode });
+    if (!existingEvent) {
+      await Event.create(ev);
+    }
   }
 
   await Coupon.findOneAndUpdate(
