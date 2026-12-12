@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, Lock, Mail, Sparkles, User } from 'lucide-react';
+import { CheckCircle2, Lock, Mail, Phone, Sparkles, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -37,9 +37,9 @@ const resetSchema = z.object({
 
 function AuthShell({ title, subtitle, children }) {
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 bg-[#F8FAFC]">
-      <Card className="w-full max-w-md p-8 space-y-6">
-        <div className="text-center space-y-2">
+    <div className="min-h-[calc(100vh-4.25rem)] flex items-center justify-center px-4 py-8 bg-gradient-to-b from-[#F8FAFC] to-white">
+      <Card className="w-full max-w-md p-7 sm:p-8 space-y-5 shadow-card">
+        <div className="text-center space-y-1.5">
           <div className="w-11 h-11 rounded-2xl bg-[#6D4AFF]/10 text-[#6D4AFF] flex items-center justify-center mx-auto">
             <Sparkles className="w-5 h-5" />
           </div>
@@ -183,13 +183,16 @@ export function RegisterPage() {
           <label htmlFor="reg-email" className="block text-xs font-medium text-[#111827] mb-1">
             Email address
           </label>
-          <input
-            id="reg-email"
-            type="email"
-            {...register('email')}
-            placeholder="aarav@example.com"
-            className="w-full px-3.5 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
-          />
+          <div className="relative">
+            <Mail className="w-4 h-4 text-[#64748B] absolute left-3 top-3" />
+            <input
+              id="reg-email"
+              type="email"
+              {...register('email')}
+              placeholder="aarav@example.com"
+              className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
+            />
+          </div>
           {errors.email && <p className="text-xs text-[#DC2626] mt-1">{errors.email.message}</p>}
         </div>
 
@@ -197,26 +200,32 @@ export function RegisterPage() {
           <label htmlFor="reg-phone" className="block text-xs font-medium text-[#111827] mb-1">
             Phone (optional)
           </label>
-          <input
-            id="reg-phone"
-            type="tel"
-            {...register('phone')}
-            placeholder="+91 98765 43210"
-            className="w-full px-3.5 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
-          />
+          <div className="relative">
+            <Phone className="w-4 h-4 text-[#64748B] absolute left-3 top-3" />
+            <input
+              id="reg-phone"
+              type="tel"
+              {...register('phone')}
+              placeholder="+91 98765 43210"
+              className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
+            />
+          </div>
         </div>
 
         <div>
           <label htmlFor="reg-password" className="block text-xs font-medium text-[#111827] mb-1">
             Password
           </label>
-          <input
-            id="reg-password"
-            type="password"
-            {...register('password')}
-            placeholder="Min 8 chars, upper, lower & number"
-            className="w-full px-3.5 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
-          />
+          <div className="relative">
+            <Lock className="w-4 h-4 text-[#64748B] absolute left-3 top-3" />
+            <input
+              id="reg-password"
+              type="password"
+              {...register('password')}
+              placeholder="Min 8 chars, upper, lower & number"
+              className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
+            />
+          </div>
           {errors.password && <p className="text-xs text-[#DC2626] mt-1">{errors.password.message}</p>}
         </div>
 
@@ -271,12 +280,16 @@ export function ForgotPasswordPage() {
             <label htmlFor="forgot-email" className="block text-xs font-medium text-[#111827] mb-1">
               Email address
             </label>
-            <input
-              id="forgot-email"
-              type="email"
-              {...register('email')}
-              className="w-full px-3.5 py-2.5 text-sm border border-[#E5E7EB] rounded-xl"
-            />
+            <div className="relative">
+              <Mail className="w-4 h-4 text-[#64748B] absolute left-3 top-3" />
+              <input
+                id="forgot-email"
+                type="email"
+                {...register('email')}
+                placeholder="you@company.com"
+                className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
+              />
+            </div>
             {errors.email && <p className="text-xs text-[#DC2626] mt-1">{errors.email.message}</p>}
           </div>
           <Button type="submit" loading={submitting} className="w-full">
@@ -316,12 +329,16 @@ export function ResetPasswordPage() {
           <label htmlFor="reset-password" className="block text-xs font-medium text-[#111827] mb-1">
             New Password
           </label>
-          <input
-            id="reset-password"
-            type="password"
-            {...register('password')}
-            className="w-full px-3.5 py-2.5 text-sm border border-[#E5E7EB] rounded-xl"
-          />
+          <div className="relative">
+            <Lock className="w-4 h-4 text-[#64748B] absolute left-3 top-3" />
+            <input
+              id="reset-password"
+              type="password"
+              {...register('password')}
+              placeholder="••••••••"
+              className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
+            />
+          </div>
           {errors.password && <p className="text-xs text-[#DC2626] mt-1">{errors.password.message}</p>}
         </div>
         <Button type="submit" loading={submitting} className="w-full">

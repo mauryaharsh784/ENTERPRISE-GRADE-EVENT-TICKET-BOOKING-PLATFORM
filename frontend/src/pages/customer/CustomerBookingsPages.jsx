@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calendar, Download, Eye, QrCode, Ticket, XCircle } from 'lucide-react';
+import { Calendar, Download, Eye, MapPin, QrCode, Sparkles, Ticket, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -12,11 +12,13 @@ import {
   Modal,
   Pagination,
   Skeleton,
-  statusBadgeTone
+  statusBadgeTone,
+  TableSkeleton,
+  TicketPassSkeletonGrid
 } from '../../components/ui/Primitives';
 import {
-  formatCurrency,
   formatDateTime,
+  formatMoney,
   getApiErrorMessage,
   triggerBlobDownload
 } from '../../utils/formatters';
@@ -85,7 +87,7 @@ export function CustomerBookingsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-56 w-full" />
+        <TableSkeleton rows={4} />
       ) : bookings.length === 0 ? (
         <EmptyState
           icon={Calendar}
@@ -116,7 +118,7 @@ export function CustomerBookingsPage() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-base font-bold text-[#111827] mr-2">
-                  {formatCurrency(booking.totalAmount)}
+                  {formatMoney(booking.totalAmount)}
                 </span>
                 <Link to={`/dashboard/bookings/${booking._id}`}>
                   <Button variant="outline" size="sm">
@@ -249,18 +251,18 @@ export function BookingDetailsPage() {
           <div className="flex justify-between text-[#64748B]">
             <span>Snapshot Ticket Price</span>
             <span className="text-[#111827] font-medium">
-              {formatCurrency(booking.ticketPriceSnapshot)}
+              {formatMoney(booking.ticketPriceSnapshot)}
             </span>
           </div>
           {booking.discountAmount > 0 && (
             <div className="flex justify-between text-[#16A34A]">
               <span>Coupon Discount ({booking.couponCode})</span>
-              <span>-{formatCurrency(booking.discountAmount)}</span>
+              <span>-{formatMoney(booking.discountAmount)}</span>
             </div>
           )}
           <div className="flex justify-between font-bold text-[#111827] pt-2 border-t border-[#E5E7EB]">
             <span>Total</span>
-            <span>{formatCurrency(booking.totalAmount)}</span>
+            <span>{formatMoney(booking.totalAmount)}</span>
           </div>
         </Card>
 
@@ -365,7 +367,7 @@ export function DigitalTicketsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-48 w-full" />
+        <TicketPassSkeletonGrid count={2} />
       ) : tickets.length === 0 ? (
         <EmptyState
           icon={Ticket}
@@ -374,27 +376,94 @@ export function DigitalTicketsPage() {
           action={<Link to="/events"><Button>Discover Events</Button></Link>}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {tickets.map((t) => (
-            <Card key={t._id} className="p-5 space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-mono font-semibold text-[#6D4AFF]">{t.ticketCode}</p>
-                  <h3 className="font-semibold text-[#111827] mt-0.5">{t.event?.title}</h3>
-                  <p className="text-xs text-[#64748B] mt-1">
-                    {formatDateTime(t.event?.startDate)} • {t.event?.venueName}
-                  </p>
+            <Card key={t._id} className="overflow-hidden flex flex-col justify-between">
+              {/* Top Pass Header */}
+              <div className="bg-[#6D4AFF] text-white px-5 py-3.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 opacity-90" />
+                  <span className="text-[11px] font-bold uppercase tracking-widest">
+                    Eventify Pass
+                  </span>
                 </div>
-                <Badge tone={statusBadgeTone(t.status)}>{t.status}</Badge>
+                <span className="font-mono text-xs bg-white/15 px-2.5 py-0.5 rounded-full">
+                  {t.ticketCode}
+                </span>
               </div>
 
-              <div className="pt-3 border-t border-[#E5E7EB] flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => openQrPreview(t._id)}>
-                  <QrCode className="w-3.5 h-3.5" /> View QR
-                </Button>
-                <Button size="sm" onClick={() => handleDownloadPdf(t)}>
-                  <Download className="w-3.5 h-3.5" /> Download PDF
-                </Button>
+              {/* Event & Metadata */}
+              <div className="p-5 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="text-base font-bold text-[#111827] leading-snug">
+                    {t.event?.title || 'Event Pass'}
+                  </h3>
+                  <Badge tone={statusBadgeTone(t.status)}>{t.status}</Badge>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-0.5">
+                    <p className="text-[10px] uppercase tracking-wider font-semibold text-[#64748B] flex items-center gap-1">
+                      <Calendar className="w-3 h-3 text-[#6D4AFF]" /> Date &amp; Time
+                    </p>
+                    <p className="font-medium text-[#111827]">
+                      {formatDateTime(t.event?.startDate)}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-0.5">
+                    <p className="text-[10px] uppercase tracking-wider font-semibold text-[#64748B] flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-[#6D4AFF]" /> Venue
+                    </p>
+                    <p className="font-medium text-[#111827] truncate">
+                      {t.event?.venueName}
+                      {t.event?.city ? `, ${t.event.city}` : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="text-xs text-[#64748B] flex items-center justify-between">
+                  <span>
+                    Attendee: <strong className="text-[#111827]">{t.attendeeName}</strong>
+                  </span>
+                  {t.booking?.bookingReference && (
+                    <span className="font-mono">{t.booking.bookingReference}</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Perforated Tear Line */}
+              <div className="relative px-5">
+                <div className="border-t border-dashed border-[#CBD5E1]" />
+                <div
+                  aria-hidden="true"
+                  className="w-4 h-4 rounded-full bg-[#F8FAFC] border border-[#E5E7EB] absolute -left-2 -top-2"
+                />
+                <div
+                  aria-hidden="true"
+                  className="w-4 h-4 rounded-full bg-[#F8FAFC] border border-[#E5E7EB] absolute -right-2 -top-2"
+                />
+              </div>
+
+              {/* Prominent QR & Download Stub */}
+              <div className="p-5 bg-[#F8FAFC]/60 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-center text-[#6D4AFF] shadow-sm">
+                    <QrCode className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-[#111827]">Entry QR Pass</p>
+                    <p className="text-[11px] text-[#64748B]">Scan at venue gate</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" size="sm" onClick={() => openQrPreview(t._id)}>
+                    <QrCode className="w-3.5 h-3.5" /> View QR
+                  </Button>
+                  <Button size="sm" onClick={() => handleDownloadPdf(t)}>
+                    <Download className="w-3.5 h-3.5" /> Download PDF
+                  </Button>
+                </div>
               </div>
             </Card>
           ))}

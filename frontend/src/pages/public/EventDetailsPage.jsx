@@ -4,8 +4,10 @@ import {
   BellPlus,
   Calendar,
   CheckCircle2,
+  ChevronRight,
   Heart,
   MapPin,
+  MessageSquare,
   Minus,
   Plus,
   Star,
@@ -23,8 +25,15 @@ import {
   usersApi,
   wishlistApi
 } from '../../api/services';
-import { EventCard } from '../../components/events/EventCard';
-import { Badge, Button, Card, Modal, Skeleton } from '../../components/ui/Primitives';
+import { EventCard, getResponsiveEventGridClass } from '../../components/events/EventCard';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  EventDetailsSkeleton,
+  Modal
+} from '../../components/ui/Primitives';
 import { useAuth } from '../../context/AuthContext';
 import {
   formatCurrency,
@@ -237,15 +246,7 @@ export function EventDetailsPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-        <Skeleton className="h-80 w-full" />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <Skeleton className="h-64 lg:col-span-2" />
-          <Skeleton className="h-64" />
-        </div>
-      </div>
-    );
+    return <EventDetailsSkeleton />;
   }
 
   if (isError || !event) {
@@ -266,7 +267,33 @@ export function EventDetailsPage() {
   const totalPayable = Math.max(0, subtotal - discount);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B]">
+        <Link to="/" className="hover:text-[#111827] transition-colors">
+          Home
+        </Link>
+        <ChevronRight className="w-3.5 h-3.5 text-[#CBD5E1]" />
+        <Link to="/events" className="hover:text-[#111827] transition-colors">
+          Explore Events
+        </Link>
+        {event.category?.name && (
+          <>
+            <ChevronRight className="w-3.5 h-3.5 text-[#CBD5E1]" />
+            <Link
+              to={`/events?category=${event.category._id}`}
+              className="hover:text-[#111827] transition-colors"
+            >
+              {event.category.name}
+            </Link>
+          </>
+        )}
+        <ChevronRight className="w-3.5 h-3.5 text-[#CBD5E1]" />
+        <span className="font-medium text-[#111827] truncate max-w-[240px] sm:max-w-md">
+          {event.title}
+        </span>
+      </nav>
+
       {/* Hero Banner */}
       <div className="relative rounded-3xl overflow-hidden border border-[#E5E7EB] bg-[#F8FAFC] aspect-[21/9] max-h-[420px]">
         <img
@@ -398,18 +425,31 @@ export function EventDetailsPage() {
             )}
 
             <div className="space-y-3">
-              {reviewsData.reviews.map((rev) => (
-                <Card key={rev._id} className="p-4 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-semibold text-[#111827]">{rev.user?.name || 'Attendee'}</p>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[#B45309]">
-                      <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" /> {rev.rating}/5
-                    </span>
-                  </div>
-                  {rev.title && <p className="text-sm font-medium text-[#111827]">{rev.title}</p>}
-                  <p className="text-sm text-[#64748B]">{rev.comment}</p>
-                </Card>
-              ))}
+              {reviewsData.reviews.length === 0 ? (
+                <EmptyState
+                  embedded
+                  icon={MessageSquare}
+                  title="No reviews yet"
+                  description={
+                    isAuthenticated
+                      ? 'Be the first attendee to share your thoughts on this event.'
+                      : 'Sign in to share your experience after attending this event.'
+                  }
+                />
+              ) : (
+                reviewsData.reviews.map((rev) => (
+                  <Card key={rev._id} className="p-4 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-semibold text-[#111827]">{rev.user?.name || 'Attendee'}</p>
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[#B45309]">
+                        <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" /> {rev.rating}/5
+                      </span>
+                    </div>
+                    {rev.title && <p className="text-sm font-medium text-[#111827]">{rev.title}</p>}
+                    <p className="text-sm text-[#64748B]">{rev.comment}</p>
+                  </Card>
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -548,7 +588,7 @@ export function EventDetailsPage() {
       {similarEvents.length > 0 && (
         <section className="space-y-6 pt-6 border-t border-[#E5E7EB]">
           <h2 className="text-2xl font-bold text-[#111827]">Similar Events You May Like</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className={getResponsiveEventGridClass(Math.min(similarEvents.length, 3))}>
             {similarEvents.slice(0, 3).map((ev) => (
               <EventCard key={ev._id} event={ev} />
             ))}

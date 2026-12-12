@@ -4,8 +4,8 @@ import { ArrowRight, Calendar, MapPin, Search, ShieldCheck, Sparkles, Ticket, Za
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { categoriesApi, eventsApi } from '../../api/services';
-import { EventCard } from '../../components/events/EventCard';
-import { Button, Card, EmptyState, Skeleton } from '../../components/ui/Primitives';
+import { EventCard, getResponsiveEventGridClass } from '../../components/events/EventCard';
+import { Button, Card, EmptyState, EventCardSkeletonGrid } from '../../components/ui/Primitives';
 
 export function HomePage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -95,21 +95,21 @@ export function HomePage() {
                 Search Events
               </Button>
             </form>
-
-            {categories.length > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                {categories.slice(0, 6).map((cat) => (
-                  <Link
-                    key={cat._id}
-                    to={`/events?category=${cat._id}`}
-                    className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white hover:bg-[#6D4AFF]/5 text-[#64748B] hover:text-[#6D4AFF] border border-[#E5E7EB] transition-colors"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
-              </div>
-            )}
           </motion.div>
+
+          {categories.length > 0 && (
+            <div className="mt-6 max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-2">
+              {categories.slice(0, 6).map((cat) => (
+                <Link
+                  key={cat._id}
+                  to={`/events?category=${cat._id}`}
+                  className="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-white hover:bg-[#6D4AFF]/5 text-[#64748B] hover:text-[#6D4AFF] border border-[#E5E7EB] transition-colors"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -129,11 +129,7 @@ export function HomePage() {
         </div>
 
         {loadingFeatured ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-80 w-full" />
-            ))}
-          </div>
+          <EventCardSkeletonGrid count={3} />
         ) : featured.length === 0 ? (
           <EmptyState
             icon={Calendar}
@@ -146,7 +142,7 @@ export function HomePage() {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className={getResponsiveEventGridClass(featured.length)}>
             {featured.map((event) => (
               <EventCard key={event._id} event={event} />
             ))}
@@ -205,13 +201,9 @@ export function HomePage() {
         </div>
 
         {loadingTrending ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-80 w-full" />
-            ))}
-          </div>
+          <EventCardSkeletonGrid count={4} />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className={getResponsiveEventGridClass(trending.length)}>
             {trending.map((event) => (
               <EventCard key={event._id} event={event} />
             ))}

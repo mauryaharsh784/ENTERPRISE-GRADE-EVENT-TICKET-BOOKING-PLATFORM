@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { AppRoutes } from '../App';
-import { authApi, bookingsApi, eventsApi, usersApi, wishlistApi } from '../api/services';
+import { authApi, bookingsApi, eventsApi } from '../api/services';
 import { renderWithProviders } from './testUtils';
 
 vi.mock('../api/services', async () => {
@@ -72,7 +72,9 @@ describe('Ticket Quantity Selection, Booking Workflow & Cancellation', () => {
 
     renderWithProviders(<AppRoutes />, { route: '/events/ev1' });
 
-    expect(await screen.findByText('Open Source Builders Meetup')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Open Source Builders Meetup' })
+    ).toBeInTheDocument();
 
     await user.click(screen.getByLabelText(/increase ticket quantity/i));
     expect(screen.getByTestId('ticket-quantity')).toHaveTextContent('2');
