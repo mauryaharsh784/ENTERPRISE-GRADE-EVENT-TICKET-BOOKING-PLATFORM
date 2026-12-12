@@ -8,9 +8,9 @@ export function DashboardLayout({ title, subtitle, navItems }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const linkClass = ({ isActive }) =>
-    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
       isActive
-        ? 'bg-[#6D4AFF]/10 text-[#6D4AFF]'
+        ? 'bg-[#F3F1FF] text-[#6D4AFF] font-semibold shadow-sm'
         : 'text-[#64748B] hover:text-[#111827] hover:bg-[#F8FAFC]'
     }`;
 

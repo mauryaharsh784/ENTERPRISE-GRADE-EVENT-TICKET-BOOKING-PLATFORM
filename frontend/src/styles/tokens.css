@@ -1,12 +1,50 @@
 :root {
+  /* Color Palette — Light Theme Only */
   --bg-primary: #ffffff;
   --bg-secondary: #f8fafc;
+  --bg-lavender: #f3f1ff;
+  --bg-subtle: #f1f5f9;
+
   --text-primary: #111827;
+  --text-body: #374151;
   --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+
   --accent-primary: #6d4aff;
+  --accent-primary-hover: #5b38f2;
   --accent-secondary: #8b5cf6;
+  --accent-border: rgba(109, 74, 255, 0.24);
+
   --border-default: #e5e7eb;
+  --border-strong: #cbd5e1;
+
   --status-success: #16a34a;
   --status-warning: #f59e0b;
   --status-error: #dc2626;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+  /* Spacing & Layout */
+  --container-max: 80rem;
+  --section-py: 4.5rem;
+
+  /* Border Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-card: 1rem;
+  --radius-hero: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-soft: 0 1px 2px 0 rgba(17, 24, 39, 0.04), 0 4px 12px -2px rgba(17, 24, 39, 0.05);
+  --shadow-card: 0 2px 6px 0 rgba(17, 24, 39, 0.05), 0 12px 28px -6px rgba(17, 24, 39, 0.07);
+  --shadow-elevated: 0 8px 20px -4px rgba(17, 24, 39, 0.08), 0 24px 48px -12px rgba(109, 74, 255, 0.14);
+
+  /* Motion */
+  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 360ms;
 }

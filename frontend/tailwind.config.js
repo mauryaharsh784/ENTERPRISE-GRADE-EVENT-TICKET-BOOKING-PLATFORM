@@ -7,9 +7,12 @@ export default {
         brand: {
           bg: '#FFFFFF',
           surface: '#F8FAFC',
+          lavender: '#F3F1FF',
           text: '#111827',
+          body: '#374151',
           muted: '#64748B',
           primary: '#6D4AFF',
+          primaryHover: '#5B38F2',
           secondary: '#8B5CF6',
           border: '#E5E7EB',
           success: '#16A34A',
@@ -22,8 +25,9 @@ export default {
         display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif']
       },
       boxShadow: {
-        soft: '0 1px 2px 0 rgba(17, 24, 39, 0.04), 0 4px 12px -2px rgba(17, 24, 39, 0.05)',
-        card: '0 1px 3px 0 rgba(17, 24, 39, 0.06), 0 10px 25px -5px rgba(17, 24, 39, 0.06)'
+        soft: 'var(--shadow-soft)',
+        card: 'var(--shadow-card)',
+        elevated: 'var(--shadow-elevated)'
       }
     }
   },

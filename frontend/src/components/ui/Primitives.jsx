@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion';
 import { Loader2, X } from 'lucide-react';
+import { useEffect } from 'react';
 
 export function Button({
   children,
@@ -12,6 +14,8 @@ export function Button({
   const variants = {
     primary: 'bg-[#6D4AFF] hover:bg-[#5B38F2] text-white shadow-sm',
     secondary: 'bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#111827] border border-[#E5E7EB]',
+    softViolet: 'bg-[#F3F1FF] hover:bg-[#EAE5FF] text-[#6D4AFF] border border-[#6D4AFF]/20',
+    dark: 'bg-[#111827] hover:bg-[#1F2937] text-white shadow-sm',
     outline: 'bg-white hover:bg-[#F8FAFC] text-[#111827] border border-[#E5E7EB]',
     danger: 'bg-[#DC2626] hover:bg-[#B91C1C] text-white',
     ghost: 'bg-transparent hover:bg-[#F8FAFC] text-[#64748B] hover:text-[#111827]'
@@ -26,7 +30,7 @@ export function Button({
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/30 disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -239,30 +243,64 @@ export function EmptyState({ icon: Icon, title, description, action, embedded = 
   return <Card className="overflow-hidden">{inner}</Card>;
 }
 
+export function SectionReveal({ children, className = '', delay = 0 }) {
+  if (typeof IntersectionObserver === 'undefined') {
+    return <div className={className}>{children}</div>;
+  }
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.35, delay, ease: [0.16, 1, 0.3, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export function Modal({ open, onClose, title, children, footer }) {
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/45 backdrop-blur-[2px] p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
     >
-      <div className="bg-white border border-[#E5E7EB] rounded-2xl shadow-card w-full max-w-lg overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB]">
+      <div className="bg-white border border-[#E5E7EB] rounded-2xl shadow-elevated w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB] shrink-0">
           <h3 className="text-base font-semibold text-[#111827]">{title}</h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-lg text-[#64748B] hover:text-[#111827] hover:bg-[#F8FAFC]"
+            className="p-1.5 rounded-lg text-[#64748B] hover:text-[#111827] hover:bg-[#F8FAFC] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-6">{children}</div>
+        <div className="p-6 overflow-y-auto">{children}</div>
         {footer && (
-          <div className="px-6 py-4 bg-[#F8FAFC] border-t border-[#E5E7EB] flex justify-end gap-3">
+          <div className="px-6 py-4 bg-[#F8FAFC] border-t border-[#E5E7EB] flex justify-end gap-3 shrink-0">
             {footer}
           </div>
         )}
