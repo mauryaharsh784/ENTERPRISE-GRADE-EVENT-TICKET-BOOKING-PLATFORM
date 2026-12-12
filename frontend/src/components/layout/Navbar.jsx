@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { notificationsApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
-import { Badge, Button } from '../ui/Primitives';
+import { Badge, Button, buttonClasses } from '../ui/Primitives';
 
 function EventifyLogoMark() {
   return (
@@ -125,14 +125,20 @@ export function Navbar() {
     }`;
 
   const organizerTarget =
-    user?.role === 'ORGANIZER' || user?.role === 'ADMIN'
-      ? '/organizer'
-      : isAuthenticated
-        ? '/dashboard/profile'
-        : '/about#for-organizers';
+    user?.role === 'ADMIN'
+      ? '/admin'
+      : user?.role === 'ORGANIZER'
+        ? '/organizer'
+        : isAuthenticated
+          ? '/dashboard/profile'
+          : '/about#for-organizers';
 
   const organizerLabel =
-    user?.role === 'ORGANIZER' || user?.role === 'ADMIN' ? 'Organizer Studio' : 'Host Events';
+    user?.role === 'ADMIN'
+      ? 'Admin Console'
+      : user?.role === 'ORGANIZER'
+        ? 'Organizer Studio'
+        : 'Host Events';
 
   const initials = (user?.name || 'U')
     .split(' ')
@@ -351,13 +357,17 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/login">
-                <Button variant="ghost" size="sm">
-                  Log in
-                </Button>
+              <Link
+                to="/login"
+                className={buttonClasses({ variant: 'ghost', size: 'sm' })}
+              >
+                Log in
               </Link>
-              <Link to="/register">
-                <Button size="sm">Get Started</Button>
+              <Link
+                to="/register"
+                className={buttonClasses({ variant: 'primary', size: 'sm' })}
+              >
+                Get Started
               </Link>
             </>
           )}
@@ -450,13 +460,19 @@ export function Navbar() {
               </>
             ) : (
               <div className="flex flex-wrap gap-2.5">
-                <Link to="/login" onClick={() => setMobileOpen(false)} className="flex-1 min-w-[110px]">
-                  <Button variant="outline" size="sm" className="w-full">
-                    Log in
-                  </Button>
+                <Link
+                  to="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className={buttonClasses({ variant: 'outline', size: 'sm', className: 'flex-1 min-w-[110px]' })}
+                >
+                  Log in
                 </Link>
-                <Link to="/register" onClick={() => setMobileOpen(false)} className="flex-1 min-w-[120px]">
-                  <Button size="sm" className="w-full">Get Started</Button>
+                <Link
+                  to="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className={buttonClasses({ variant: 'primary', size: 'sm', className: 'flex-1 min-w-[120px]' })}
+                >
+                  Get Started
                 </Link>
               </div>
             )}

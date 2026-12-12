@@ -2,6 +2,26 @@ import { motion } from 'framer-motion';
 import { Loader2, X } from 'lucide-react';
 import { useEffect } from 'react';
 
+const BUTTON_VARIANTS = {
+  primary: 'bg-[#6D4AFF] hover:bg-[#5B38F2] text-white shadow-sm',
+  secondary: 'bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#111827] border border-[#E5E7EB]',
+  softViolet: 'bg-[#F3F1FF] hover:bg-[#EAE5FF] text-[#6D4AFF] border border-[#6D4AFF]/20',
+  dark: 'bg-[#111827] hover:bg-[#1F2937] text-white shadow-sm',
+  outline: 'bg-white hover:bg-[#F8FAFC] text-[#111827] border border-[#E5E7EB]',
+  danger: 'bg-[#DC2626] hover:bg-[#B91C1C] text-white',
+  ghost: 'bg-transparent hover:bg-[#F8FAFC] text-[#64748B] hover:text-[#111827]'
+};
+
+const BUTTON_SIZES = {
+  sm: 'px-3 py-1.5 text-xs rounded-lg',
+  md: 'px-4 py-2.5 text-sm rounded-xl',
+  lg: 'px-6 py-3 text-base rounded-xl'
+};
+
+export function buttonClasses({ variant = 'primary', size = 'md', className = '' } = {}) {
+  return `inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.primary} ${BUTTON_SIZES[size] || BUTTON_SIZES.md} ${className}`;
+}
+
 export function Button({
   children,
   variant = 'primary',
@@ -11,26 +31,10 @@ export function Button({
   disabled = false,
   ...props
 }) {
-  const variants = {
-    primary: 'bg-[#6D4AFF] hover:bg-[#5B38F2] text-white shadow-sm',
-    secondary: 'bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#111827] border border-[#E5E7EB]',
-    softViolet: 'bg-[#F3F1FF] hover:bg-[#EAE5FF] text-[#6D4AFF] border border-[#6D4AFF]/20',
-    dark: 'bg-[#111827] hover:bg-[#1F2937] text-white shadow-sm',
-    outline: 'bg-white hover:bg-[#F8FAFC] text-[#111827] border border-[#E5E7EB]',
-    danger: 'bg-[#DC2626] hover:bg-[#B91C1C] text-white',
-    ghost: 'bg-transparent hover:bg-[#F8FAFC] text-[#64748B] hover:text-[#111827]'
-  };
-
-  const sizes = {
-    sm: 'px-3 py-1.5 text-xs rounded-lg',
-    md: 'px-4 py-2.5 text-sm rounded-xl',
-    lg: 'px-6 py-3 text-base rounded-xl'
-  };
-
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={buttonClasses({ variant, size, className })}
       {...props}
     >
       {loading && <Loader2 className="w-4 h-4 animate-spin" />}

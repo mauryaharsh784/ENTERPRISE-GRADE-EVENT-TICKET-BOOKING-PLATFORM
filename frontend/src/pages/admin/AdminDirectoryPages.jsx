@@ -417,7 +417,7 @@ export function AdminBookingsPage() {
       </div>
 
       {isLoading ? (
-        <Skeleton className="h-64 w-full" />
+        <TableSkeleton rows={5} />
       ) : bookings.length === 0 ? (
         <EmptyState title="No bookings yet" description="Bookings across platform events will appear here." />
       ) : (

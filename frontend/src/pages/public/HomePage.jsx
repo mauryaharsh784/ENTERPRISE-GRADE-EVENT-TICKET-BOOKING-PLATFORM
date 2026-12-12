@@ -29,6 +29,7 @@ import {
 import { FaqAccordion } from '../../components/ui/FaqAccordion';
 import {
   Button,
+  buttonClasses,
   Card,
   EventCardSkeletonGrid,
   SectionReveal
@@ -260,7 +261,7 @@ export function HomePage() {
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search events, workshops..."
+                  placeholder="Search live events..."
                   aria-label="Search events"
                   className="w-full pl-10 pr-3 py-2.5 text-sm bg-transparent rounded-xl focus:outline-none text-[#111827] placeholder:text-[#94A3B8]"
                 />
@@ -290,10 +291,11 @@ export function HomePage() {
 
             {/* Primary & Secondary Actions */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link to="/about#for-organizers">
-                <Button variant="outline" size="sm">
-                  Host an Event <ArrowRight className="w-3.5 h-3.5" />
-                </Button>
+              <Link
+                to="/about#for-organizers"
+                className={buttonClasses({ variant: 'outline', size: 'sm' })}
+              >
+                Host an Event <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               {stats && (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#64748B] pl-1">
@@ -846,16 +848,25 @@ export function HomePage() {
           </div>
 
           <div className="flex flex-wrap gap-3 shrink-0">
-            <Link to={isAuthenticated ? '/dashboard/profile' : '/register'}>
-              <Button size="lg" className="!bg-white !text-[#111827] hover:!bg-[#F8FAFC]">
-                Start Hosting Events
-                <ArrowRight className="w-4 h-4" />
-              </Button>
+            <Link
+              to={isAuthenticated ? '/dashboard/profile' : '/register'}
+              className={buttonClasses({
+                size: 'lg',
+                className: '!bg-white !text-[#111827] hover:!bg-[#F8FAFC]'
+              })}
+            >
+              Start Hosting Events
+              <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link to="/about#for-organizers">
-              <Button variant="outline" size="lg" className="!bg-white/10 !text-white !border-white/25 hover:!bg-white/20">
-                Learn More
-              </Button>
+            <Link
+              to="/about#for-organizers"
+              className={buttonClasses({
+                variant: 'outline',
+                size: 'lg',
+                className: '!bg-white/10 !text-white !border-white/25 hover:!bg-white/20'
+              })}
+            >
+              Learn More
             </Link>
           </div>
         </div>
