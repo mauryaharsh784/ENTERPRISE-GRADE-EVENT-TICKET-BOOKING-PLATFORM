@@ -1,10 +1,13 @@
+import { useQuery } from '@tanstack/react-query';
 import {
   Bell,
   CalendarDays,
   ChevronDown,
+  Heart,
   LayoutDashboard,
   LogOut,
   Menu,
+  Settings,
   Shield,
   Sparkles,
   Ticket,
@@ -13,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { notificationsApi } from '../../api/services';
 import { useAuth } from '../../context/AuthContext';
 import { Badge, Button } from '../ui/Primitives';
 
@@ -22,6 +26,17 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const navigate = useNavigate();
+
+  const { data: notifRes } = useQuery({
+    queryKey: ['notifications', 'nav'],
+    queryFn: () =>
+      notificationsApi?.list
+        ? notificationsApi.list({ limit: 5 })
+        : Promise.resolve({ data: { unreadCount: 0 } }),
+    enabled: Boolean(isAuthenticated)
+  });
+
+  const unreadCount = notifRes?.data?.unreadCount || 0;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -49,12 +64,15 @@ export function Navbar() {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm font-medium whitespace-nowrap transition-colors ${
-      isActive ? 'text-[#6D4AFF]' : 'text-[#64748B] hover:text-[#111827]'
+    `text-sm font-medium whitespace-nowrap transition-colors py-1 border-b-2 ${
+      isActive
+        ? 'text-[#6D4AFF] border-[#6D4AFF]'
+        : 'text-[#64748B] border-transparent hover:text-[#111827]'
     }`;
 
   const initials = (user?.name || 'U')
     .split(' ')
+    .filter(Boolean)
     .map((p) => p[0])
     .join('')
     .slice(0, 2)
@@ -63,7 +81,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2.5 shrink-0">
+        <Link to="/" className="flex items-center gap-2.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/30 rounded-xl">
           <div className="w-9 h-9 rounded-xl bg-[#6D4AFF] flex items-center justify-center text-white shadow-sm">
             <Sparkles className="w-5 h-5" />
           </div>
@@ -72,7 +90,10 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6 lg:gap-7" aria-label="Primary navigation">
+        <nav className="hidden lg:flex items-center gap-6" aria-label="Primary navigation">
+          <NavLink to="/" end className={navLinkClass}>
+            Home
+          </NavLink>
           <NavLink to="/events" className={navLinkClass}>
             Explore Events
           </NavLink>
@@ -96,9 +117,14 @@ export function Navbar() {
               <Link
                 to="/dashboard/notifications"
                 aria-label="Notifications"
-                className="p-2 rounded-xl text-[#64748B] hover:text-[#111827] hover:bg-[#F8FAFC] border border-transparent hover:border-[#E5E7EB] transition-colors"
+                className="relative p-2 rounded-xl text-[#64748B] hover:text-[#111827] hover:bg-[#F8FAFC] border border-transparent hover:border-[#E5E7EB] transition-colors"
               >
                 <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#6D4AFF] text-white text-[10px] font-bold flex items-center justify-center">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
               </Link>
 
               <div className="relative" ref={menuRef}>
@@ -108,29 +134,40 @@ export function Navbar() {
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
                   aria-label="Open workspace menu"
-                  className="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E5E7EB] text-sm font-medium text-[#111827] transition-colors"
+                  className="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E5E7EB] text-sm font-medium text-[#111827] transition-colors focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/30"
                 >
-                  <span className="w-7 h-7 rounded-full bg-[#6D4AFF] text-white text-xs font-bold flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-full bg-[#6D4AFF] text-white text-xs font-bold flex items-center justify-center shrink-0">
                     {initials}
                   </span>
-                  <span className="max-w-[120px] truncate">{user.name}</span>
-                  <span className="hidden lg:inline-flex px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded-full bg-[#6D4AFF]/10 text-[#6D4AFF]">
+                  <span className="max-w-[160px] truncate">{user.name}</span>
+                  <span className="hidden xl:inline-flex px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded-full bg-[#6D4AFF]/10 text-[#6D4AFF]">
                     {user.role}
                   </span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-[#64748B] transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#64748B] transition-transform ${
+                      menuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
                 </button>
 
                 {menuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-64 bg-white border border-[#E5E7EB] rounded-2xl shadow-card py-2 z-50"
+                    className="absolute right-0 mt-2 w-72 bg-white border border-[#E5E7EB] rounded-2xl shadow-card py-2 z-50"
                   >
-                    <div className="px-4 py-2.5 border-b border-[#E5E7EB]">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold text-[#111827] truncate">{user.name}</p>
-                        <Badge tone="primary">{user.role}</Badge>
+                    <div className="px-4 py-3 border-b border-[#E5E7EB] flex items-start gap-3">
+                      <span className="w-9 h-9 rounded-full bg-[#6D4AFF] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        {initials}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <p className="text-sm font-semibold text-[#111827] break-words">
+                            {user.name}
+                          </p>
+                          <Badge tone="primary">{user.role}</Badge>
+                        </div>
+                        <p className="text-xs text-[#64748B] break-all mt-0.5">{user.email}</p>
                       </div>
-                      <p className="text-xs text-[#64748B] truncate mt-0.5">{user.email}</p>
                     </div>
 
                     <div className="py-1.5 px-1.5 space-y-0.5">
@@ -144,6 +181,24 @@ export function Navbar() {
                         Customer Portal
                       </Link>
                       <Link
+                        to="/dashboard/profile"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#111827] hover:bg-[#F8FAFC]"
+                      >
+                        <User className="w-4 h-4 text-[#64748B]" />
+                        My Profile
+                      </Link>
+                      <Link
+                        to="/dashboard/bookings"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#111827] hover:bg-[#F8FAFC]"
+                      >
+                        <CalendarDays className="w-4 h-4 text-[#64748B]" />
+                        My Bookings
+                      </Link>
+                      <Link
                         to="/dashboard/tickets"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
@@ -152,16 +207,37 @@ export function Navbar() {
                         <Ticket className="w-4 h-4 text-[#64748B]" />
                         Digital Tickets
                       </Link>
+                      <Link
+                        to="/dashboard/wishlist"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#111827] hover:bg-[#F8FAFC]"
+                      >
+                        <Heart className="w-4 h-4 text-[#64748B]" />
+                        Wishlist
+                      </Link>
+                      <Link
+                        to="/dashboard/settings"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#111827] hover:bg-[#F8FAFC]"
+                      >
+                        <Settings className="w-4 h-4 text-[#64748B]" />
+                        Settings
+                      </Link>
+
                       {(user.role === 'ORGANIZER' || user.role === 'ADMIN') && (
-                        <Link
-                          to="/organizer"
-                          role="menuitem"
-                          onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#111827] hover:bg-[#F8FAFC]"
-                        >
-                          <CalendarDays className="w-4 h-4 text-[#6D4AFF]" />
-                          Organizer Studio
-                        </Link>
+                        <div className="pt-1 mt-1 border-t border-[#E5E7EB]">
+                          <Link
+                            to="/organizer"
+                            role="menuitem"
+                            onClick={() => setMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#111827] hover:bg-[#F8FAFC]"
+                          >
+                            <CalendarDays className="w-4 h-4 text-[#6D4AFF]" />
+                            Organizer Studio
+                          </Link>
+                        </div>
                       )}
                       {user.role === 'ADMIN' && (
                         <Link
@@ -207,65 +283,91 @@ export function Navbar() {
 
         <button
           type="button"
-          className="md:hidden p-2 rounded-xl text-[#64748B] hover:bg-[#F8FAFC]"
+          className="lg:hidden p-2 rounded-xl text-[#64748B] hover:bg-[#F8FAFC] border border-transparent hover:border-[#E5E7EB]"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle menu"
+          aria-expanded={mobileOpen}
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 space-y-3">
-          <div className="flex flex-col gap-2">
-            <Link to="/events" onClick={() => setMobileOpen(false)} className="py-1.5 text-sm font-medium">
+        <div className="lg:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 space-y-4">
+          <div className="grid grid-cols-2 gap-2">
+            <Link to="/" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F8FAFC]">
+              Home
+            </Link>
+            <Link to="/events" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F8FAFC]">
               Explore Events
             </Link>
-            <Link to="/categories" onClick={() => setMobileOpen(false)} className="py-1.5 text-sm font-medium">
+            <Link to="/categories" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F8FAFC]">
               Categories
             </Link>
-            <Link to="/featured" onClick={() => setMobileOpen(false)} className="py-1.5 text-sm font-medium">
+            <Link to="/featured" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F8FAFC]">
               Featured
             </Link>
-            <Link to="/trending" onClick={() => setMobileOpen(false)} className="py-1.5 text-sm font-medium">
+            <Link to="/trending" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F8FAFC]">
               Trending
             </Link>
-            <Link to="/about" onClick={() => setMobileOpen(false)} className="py-1.5 text-sm font-medium">
-              About
+            <Link to="/about" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F8FAFC]">
+              About Us
             </Link>
-            <Link to="/contact" onClick={() => setMobileOpen(false)} className="py-1.5 text-sm font-medium">
+            <Link to="/contact" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F8FAFC]">
               Contact
             </Link>
+            <Link to="/faq" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#F8FAFC]">
+              FAQ
+            </Link>
           </div>
-          <div className="pt-3 border-t border-[#E5E7EB] flex flex-wrap gap-2">
+
+          <div className="pt-3 border-t border-[#E5E7EB] space-y-3">
             {isAuthenticated ? (
               <>
-                <Link to="/dashboard" onClick={() => setMobileOpen(false)}>
-                  <Button size="sm">
-                    <User className="w-4 h-4" />
-                    Customer Portal
+                <div className="p-3 rounded-2xl bg-[#F8FAFC] border border-[#E5E7EB] flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-full bg-[#6D4AFF] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    {initials}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-semibold text-[#111827] break-words">{user.name}</p>
+                      <Badge tone="primary">{user.role}</Badge>
+                    </div>
+                    <p className="text-xs text-[#64748B] break-all">{user.email}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Link to="/dashboard" onClick={() => setMobileOpen(false)}>
+                    <Button size="sm">Dashboard</Button>
+                  </Link>
+                  <Link to="/dashboard/bookings" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" size="sm">My Bookings</Button>
+                  </Link>
+                  <Link to="/dashboard/tickets" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" size="sm">Tickets</Button>
+                  </Link>
+                  <Link to="/dashboard/notifications" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" size="sm">
+                      Alerts {unreadCount > 0 ? `(${unreadCount})` : ''}
+                    </Button>
+                  </Link>
+                  {(user.role === 'ORGANIZER' || user.role === 'ADMIN') && (
+                    <Link to="/organizer" onClick={() => setMobileOpen(false)}>
+                      <Button variant="outline" size="sm">Organizer Studio</Button>
+                    </Link>
+                  )}
+                  {user.role === 'ADMIN' && (
+                    <Link to="/admin" onClick={() => setMobileOpen(false)}>
+                      <Button variant="outline" size="sm">Admin Console</Button>
+                    </Link>
+                  )}
+                  <Button variant="ghost" size="sm" onClick={handleLogout} className="text-[#DC2626]">
+                    Sign out
                   </Button>
-                </Link>
-                {(user.role === 'ORGANIZER' || user.role === 'ADMIN') && (
-                  <Link to="/organizer" onClick={() => setMobileOpen(false)}>
-                    <Button variant="outline" size="sm">
-                      Organizer Studio
-                    </Button>
-                  </Link>
-                )}
-                {user.role === 'ADMIN' && (
-                  <Link to="/admin" onClick={() => setMobileOpen(false)}>
-                    <Button variant="outline" size="sm">
-                      Admin Console
-                    </Button>
-                  </Link>
-                )}
-                <Button variant="ghost" size="sm" onClick={handleLogout}>
-                  Sign out
-                </Button>
+                </div>
               </>
             ) : (
-              <>
+              <div className="flex flex-wrap gap-2">
                 <Link to="/login" onClick={() => setMobileOpen(false)}>
                   <Button variant="outline" size="sm">
                     Log in
@@ -274,7 +376,7 @@ export function Navbar() {
                 <Link to="/register" onClick={() => setMobileOpen(false)}>
                   <Button size="sm">Get Started</Button>
                 </Link>
-              </>
+              </div>
             )}
           </div>
         </div>

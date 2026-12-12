@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Navbar } from './Navbar';
+import { BackToTopButton } from './ScrollHelpers';
 
 export function DashboardLayout({ title, subtitle, navItems }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -71,6 +72,7 @@ export function DashboardLayout({ title, subtitle, navItems }) {
           <Outlet />
         </main>
       </div>
+      <BackToTopButton />
     </div>
   );
 }

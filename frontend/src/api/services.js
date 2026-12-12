@@ -25,6 +25,7 @@ export const eventsApi = {
   search: (params) => apiClient.get('/events/search', { params }).then((r) => r.data),
   featured: (params) => apiClient.get('/events/featured', { params }).then((r) => r.data),
   trending: (params) => apiClient.get('/events/trending', { params }).then((r) => r.data),
+  stats: () => apiClient.get('/events/stats').then((r) => r.data),
   getById: (id) => apiClient.get(`/events/${id}`).then((r) => r.data),
   similar: (id) => apiClient.get(`/events/${id}/similar`).then((r) => r.data),
   create: (payload) => {
@@ -91,6 +92,10 @@ export const notificationsApi = {
 
 export const couponsApi = {
   validate: (payload) => apiClient.post('/coupons/validate', payload).then((r) => r.data)
+};
+
+export const newsletterApi = {
+  subscribe: (email) => apiClient.post('/newsletter/subscribe', { email }).then((r) => r.data)
 };
 
 export const organizerApi = {
