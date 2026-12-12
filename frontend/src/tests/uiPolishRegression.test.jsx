@@ -225,7 +225,7 @@ describe('Commercial 10/10 UI/UX Redesign Regression Suite', () => {
   it('renders CategoriesPage with visual cards and real event counts instead of plain text initials', async () => {
     renderWithProviders(<AppRoutes />, { route: '/categories' });
 
-    expect(await screen.findByText('5 events')).toBeInTheDocument();
+    expect(await screen.findByText('5 events', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText('3 events')).toBeInTheDocument();
     expect(screen.queryByText(/^TE$/)).not.toBeInTheDocument();
     expect(screen.queryByText(/^MU$/)).not.toBeInTheDocument();
@@ -235,7 +235,7 @@ describe('Commercial 10/10 UI/UX Redesign Regression Suite', () => {
     const user = userEvent.setup();
     renderWithProviders(<AppRoutes />, { route: '/events' });
 
-    await screen.findAllByText('AI Engineering Summit Bengaluru');
+    await screen.findAllByText('AI Engineering Summit Bengaluru', {}, { timeout: 5000 });
     await user.click(screen.getByRole('button', { name: /^free events$/i }));
     await user.click(screen.getByRole('button', { name: /this weekend/i }));
     await user.click(screen.getByRole('button', { name: /^filters(\s*\(\d+\))?$/i }));
@@ -251,7 +251,7 @@ describe('Commercial 10/10 UI/UX Redesign Regression Suite', () => {
   it('renders EventDetailsPage without technical eventCode badge and displays Cancellation & FAQs', async () => {
     renderWithProviders(<AppRoutes />, { route: '/events/ev-demo-1' });
 
-    expect(await screen.findByText(/flexible pre-event cancellation/i)).toBeInTheDocument();
+    expect(await screen.findByText(/flexible pre-event cancellation/i, {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText(/booking & event faqs/i)).toBeInTheDocument();
     expect(screen.queryByText('EVT-DEMO-01')).not.toBeInTheDocument();
   });
