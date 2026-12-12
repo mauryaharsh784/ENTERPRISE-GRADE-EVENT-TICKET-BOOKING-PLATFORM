@@ -1,0 +1,83 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import morgan from 'morgan';
+import mongoose from 'mongoose';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { env } from './config/env.js';
+import { apiRateLimiter } from './middleware/rateLimit.middleware.js';
+import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+import { sendSuccess } from './utils/ApiResponse.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export function createApp() {
+  const app = express();
+
+  app.set('trust proxy', 1);
+
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' }
+    })
+  );
+
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin || env.corsOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error('CORS origin not allowed'));
+      },
+      credentials: true
+    })
+  );
+
+  if (!env.isTest) {
+    app.use(morgan('combined'));
+  }
+
+  // Preserve raw body for Razorpay webhook signature verification
+  app.use(
+    express.json({
+      limit: '1mb',
+      verify: (req, _res, buf) => {
+        if (req.originalUrl.includes('/api/payments/webhook')) {
+          req.rawBody = buf.toString('utf8');
+        }
+      }
+    })
+  );
+  app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+  app.use(cookieParser());
+
+  app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
+  app.use('/api', apiRateLimiter);
+
+  app.get('/api/health', (_req, res) => {
+    const dbReady = mongoose.connection.readyState === 1;
+    return sendSuccess(res, {
+      statusCode: dbReady ? 200 : 503,
+      message: dbReady ? 'Eventify API is healthy' : 'Database connection unavailable',
+      data: {
+        status: dbReady ? 'ok' : 'degraded',
+        environment: env.nodeEnv,
+        uptimeSeconds: Math.round(process.uptime()),
+        database: dbReady ? 'connected' : 'disconnected',
+        timestamp: new Date().toISOString()
+      }
+    });
+  });
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
+
+const app = createApp();
+export default app;

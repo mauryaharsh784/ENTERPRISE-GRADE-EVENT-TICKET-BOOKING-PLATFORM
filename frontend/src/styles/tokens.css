@@ -1,0 +1,12 @@
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --text-primary: #111827;
+  --text-secondary: #64748b;
+  --accent-primary: #6d4aff;
+  --accent-secondary: #8b5cf6;
+  --border-default: #e5e7eb;
+  --status-success: #16a34a;
+  --status-warning: #f59e0b;
+  --status-error: #dc2626;
+}

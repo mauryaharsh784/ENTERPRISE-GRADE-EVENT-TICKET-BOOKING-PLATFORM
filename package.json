@@ -1,0 +1,11 @@
+{
+  "name": "eventify-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eventify — Enterprise Event Discovery & Ticket Booking Platform",
+  "scripts": {
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}
