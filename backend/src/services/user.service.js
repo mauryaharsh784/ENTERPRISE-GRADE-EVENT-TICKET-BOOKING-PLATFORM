@@ -41,20 +41,29 @@ export async function recordRecentlyViewed(userId, eventId) {
     throw new ApiError(404, 'Event not found', ERROR_CODES.NOT_FOUND);
   }
 
-  const user = await User.findById(userId);
-  if (!user) {
-    throw new ApiError(404, 'User not found', ERROR_CODES.NOT_FOUND);
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new ApiError(404, 'User not found', ERROR_CODES.NOT_FOUND);
+    }
+
+    const filtered = (user.recentlyViewedEvents || []).filter(
+      (entry) => entry.event.toString() !== eventId.toString()
+    );
+    filtered.unshift({ event: eventId, viewedAt: new Date() });
+    user.recentlyViewedEvents = filtered.slice(0, 12);
+
+    try {
+      await user.save();
+      await Event.findByIdAndUpdate(eventId, { $inc: { viewCount: 1 } });
+      return user.recentlyViewedEvents;
+    } catch (error) {
+      if (error?.name === 'VersionError' && attempt < 3) {
+        continue;
+      }
+      throw error;
+    }
   }
-
-  const filtered = (user.recentlyViewedEvents || []).filter(
-    (entry) => entry.event.toString() !== eventId.toString()
-  );
-  filtered.unshift({ event: eventId, viewedAt: new Date() });
-  user.recentlyViewedEvents = filtered.slice(0, 12);
-  await user.save();
-
-  await Event.findByIdAndUpdate(eventId, { $inc: { viewCount: 1 } });
-  return user.recentlyViewedEvents;
 }
 
 export async function getRecentlyViewed(userId) {

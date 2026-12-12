@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
 import { apiRateLimiter } from './middleware/rateLimit.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
+import { ERROR_CODES } from './constants/errorCodes.js';
+import { ApiError } from './utils/ApiError.js';
 import { sendSuccess } from './utils/ApiResponse.js';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
@@ -43,7 +45,7 @@ export function createApp() {
         if (!origin || env.corsOrigins.includes(origin)) {
           return callback(null, true);
         }
-        return callback(new Error('CORS origin not allowed'));
+        return callback(new ApiError(403, 'CORS origin not allowed', ERROR_CODES.FORBIDDEN));
       },
       credentials: true
     })

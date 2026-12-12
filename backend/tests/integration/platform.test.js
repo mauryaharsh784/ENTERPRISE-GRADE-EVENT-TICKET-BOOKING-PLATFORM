@@ -103,9 +103,15 @@ describe('Platform, Organizer, Admin & Engagement APIs', () => {
     expect(profileRes.status).toBe(200);
     expect(profileRes.body.data.name).toBe('Updated Customer');
 
-    await request(app)
-      .post(`/api/users/recently-viewed/${event._id}`)
-      .set('Authorization', `Bearer ${customerToken}`);
+    const rvParallel = await Promise.all([
+      request(app)
+        .post(`/api/users/recently-viewed/${event._id}`)
+        .set('Authorization', `Bearer ${customerToken}`),
+      request(app)
+        .post(`/api/users/recently-viewed/${event._id}`)
+        .set('Authorization', `Bearer ${customerToken}`)
+    ]);
+    expect(rvParallel.every((res) => res.status === 200)).toBe(true);
 
     const rvRes = await request(app)
       .get('/api/users/recently-viewed')

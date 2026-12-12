@@ -27,4 +27,24 @@ describe('Health Check API', () => {
     expect(res.body.success).toBe(false);
     expect(res.body.code).toBe('NOT_FOUND');
   });
+
+  it('allows CORS requests from both localhost:5173 and 127.0.0.1:5173 and blocks unknown origins', async () => {
+    const localhostRes = await request(app)
+      .get('/api/health')
+      .set('Origin', 'http://localhost:5173');
+    expect(localhostRes.status).toBe(200);
+    expect(localhostRes.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+
+    const loopbackRes = await request(app)
+      .get('/api/health')
+      .set('Origin', 'http://127.0.0.1:5173');
+    expect(loopbackRes.status).toBe(200);
+    expect(loopbackRes.headers['access-control-allow-origin']).toBe('http://127.0.0.1:5173');
+
+    const blockedRes = await request(app)
+      .get('/api/health')
+      .set('Origin', 'http://malicious.example.com');
+    expect(blockedRes.status).toBe(403);
+    expect(blockedRes.body.code).toBe('FORBIDDEN');
+  });
 });

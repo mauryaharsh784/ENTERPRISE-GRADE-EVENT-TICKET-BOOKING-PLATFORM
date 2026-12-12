@@ -17,7 +17,11 @@ export const env = {
   isTest: process.env.NODE_ENV === 'test',
   port: Number.parseInt(process.env.PORT || '5000', 10),
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
-  corsOrigins: (process.env.CORS_ORIGINS || process.env.CLIENT_URL || 'http://localhost:5173')
+  corsOrigins: (
+    process.env.CORS_ORIGINS ||
+    process.env.CLIENT_URL ||
+    'http://localhost:5173,http://127.0.0.1:5173'
+  )
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
