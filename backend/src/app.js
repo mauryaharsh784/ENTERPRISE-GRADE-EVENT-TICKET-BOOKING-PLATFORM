@@ -14,6 +14,8 @@ import authRoutes from './routes/auth.routes.js';
 import categoryRoutes from './routes/category.routes.js';
 import eventRoutes from './routes/event.routes.js';
 import bookingRoutes from './routes/booking.routes.js';
+import paymentRoutes from './routes/payment.routes.js';
+import ticketRoutes from './routes/ticket.routes.js';
 import organizerRoutes from './routes/organizer.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 
@@ -83,6 +85,8 @@ export function createApp() {
   app.use('/api/categories', categoryRoutes);
   app.use('/api/events', eventRoutes);
   app.use('/api/bookings', bookingRoutes);
+  app.use('/api/payments', paymentRoutes);
+  app.use('/api/tickets', ticketRoutes);
   app.use('/api/organizer', organizerRoutes);
   app.use('/api/admin', adminRoutes);
 
