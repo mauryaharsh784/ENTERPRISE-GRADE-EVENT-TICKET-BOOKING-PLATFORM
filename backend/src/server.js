@@ -1,12 +1,13 @@
 import { createApp } from './app.js';
-import { assertRequiredSecrets, env } from './config/env.js';
+import { assertRequiredDatabase, assertRequiredSecrets, env } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
 import { startReservationExpiryJob, stopReservationExpiryJob } from './jobs/reservationExpiry.job.js';
 import { logger } from './utils/logger.js';
 
 async function bootstrap() {
   assertRequiredSecrets();
-  await connectDatabase(env.mongodbUri);
+  assertRequiredDatabase();
+  await connectDatabase(env.mongodbUri, { dbName: 'eventify' });
 
   const app = createApp();
   startReservationExpiryJob();

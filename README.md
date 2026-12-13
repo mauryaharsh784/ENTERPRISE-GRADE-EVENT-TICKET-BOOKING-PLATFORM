@@ -179,7 +179,7 @@ npm test
 npm run test:coverage
 ```
 **Observed Test Results**:
-- **9 / 9 suites passed, 61 / 61 tests passed** (`health`, `auth`, `categories`, `events`, `bookings`, `payments`, `tickets`, `platform`, `securityHardening`).
+- **9 / 9 suites passed, 65 / 65 tests passed** (`health`, `auth`, `categories`, `events`, `bookings`, `payments`, `tickets`, `platform`, `securityHardening`).
 - *Earlier baseline coverage (`jest --coverage` on 40 tests before Priority 1 & UI polish additions)*: `68.43%` Statements | `49.84%` Branches | `69.68%` Functions | `69.60%` Lines (`src/models` 98.88%, `src/validators` 95.65%, `pdf.service.js` 100%, `ticket.service.js` 82.69%).
 
 ### Frontend (Vitest + React Testing Library)
@@ -189,7 +189,7 @@ npm test
 npm run test:coverage
 ```
 **Observed Test Results**:
-- **10 / 10 test files passed, 37 / 37 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`, `uiPolishRegression`, `tokenSecurity`).
+- **10 / 10 test files passed, 38 / 38 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`, `uiPolishRegression`, `tokenSecurity`).
 - **Dependency Security**:
   - `npm audit --omit=dev`: **0 production vulnerabilities** in both `backend/` (`bcrypt@^6.0.0`, `mongoose@^9.13.4`, `nodemailer@^10.6.6`, `zod@^4.6.7`, `multer@^2.5.0`) and `frontend/` (`zod@^4.6.7`, `@hookform/resolvers@^7.0.15`, `react-hook-form@^7.93.0`).
   - `frontend/` full `npm audit`: **0 vulnerabilities** across all production and dev dependencies (`vite@^7.3.8`, `@vitejs/plugin-react@^5.2.0`, `vitest@^5.1.2`, `jsdom@^31.2.0`).
@@ -214,7 +214,8 @@ To preview the light-theme UI locally after running `npm run seed`, start both s
 ## 17. Known Limitations
 - **Cross-Site Cookie Restrictions (Safari ITP / Strict Tracking Prevention)**: Separate public-suffix domains (`*.vercel.app` -> `*.onrender.com`) rely on third-party `SameSite=None; Secure` cookies to restore sessions on reload. Browsers with strict third-party cookie blocking enabled (such as Safari ITP) may block cross-site cookies unless custom subdomains sharing the same root domain (e.g. `app.yourdomain.com` + `api.yourdomain.com`) or a Vercel `/api/*` rewrite proxy are configured.
 - Payment gateway order creation uses a deterministic test-mode fallback envelope when `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` are not configured with live Razorpay Test Mode dashboard keys; live Checkout modal opening requires real `rzp_test_...` keys.
-- Email delivery uses Nodemailer `jsonTransport` when SMTP credentials are omitted so local development and automated tests do not fail on missing mail servers.
+- Transactional email delivery supports **Resend HTTPS API** (`RESEND_API_KEY`) and **Gmail / custom SMTP** (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`); automated tests (`NODE_ENV=test`) use Nodemailer `jsonTransport`, while non-test password-reset requests fail honestly with HTTP `503` if no email credentials are configured.
+- Application runtime enforces `MONGODB_URI` pointing to the MongoDB Atlas `eventify` database with no local MongoDB fallback, while automated tests stay isolated on `MONGODB_TEST_URI` (`eventify_test`).
 - Image uploads fall back to local `backend/uploads/` storage when Cloudinary credentials are not set (ephemeral on stateless PaaS hosts unless Cloudinary is configured).
 
 ---
@@ -232,6 +233,5 @@ To preview the light-theme UI locally after running `npm run seed`, start both s
 - **How AI-Generated Code Was Reviewed**: Every backend service was reviewed for ownership isolation, mass-assignment protection, input validation, and concurrency safety (including catching and fixing MongoDB compound sparse index vs `partialFilterExpression` behavior on `idempotencyKey`, and Axios token retrieval timing in `client.js`).
 - **How Test Cases Were Verified**: Every backend module followed `RED -> GREEN -> REFACTOR` execution against a real persistent MongoDB instance (`eventify_test`), and frontend workflows were verified via Vitest + React Testing Library plus a full Vite production build (`npm run build`).
 - **Personal Reflection**: Using strict TDD first kept the AI-assisted implementation focused on real edge cases (race conditions, double-cancellation seat restoration, signature tampering, and role escalation) rather than superficial boilerplate.
+- **Git Attribution Note**: All commits were authored and committed by `Harsh Maurya <mauryaharsh784@gmail.com>`; earlier commits included GitHub `Co-authored-by: Antigravity` trailers, which caused GitHub to list Antigravity under Contributors. Repository-local Git config is pinned to `Harsh Maurya <mauryaharsh784@gmail.com>`, and new commits omit `Co-authored-by` trailers while keeping AI disclosure here and in `prompts/`.
 - **Conversation History Reminder**: Export the complete, raw AI conversation transcript(s) into the [`prompts/`](prompts/README.md) directory before final submission.
-#   E N T E R P R I S E - G R A D E - E V E N T - T I C K E T - B O O K I N G - P L A T F O R M  
- 

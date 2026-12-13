@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,9 +6,15 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../../src/app.js';
-import { env } from '../../src/config/env.js';
+import { assertRequiredDatabase, assertRequiredSecrets, env } from '../../src/config/env.js';
+import { getEmailDeliveryConfig, getMailTransporter } from '../../src/config/mailer.js';
+import {
+  sendEmail,
+  sendPasswordResetEmail,
+  resolveClientBaseUrl,
+  resolveEmailFromAddress
+} from '../../src/services/email.service.js';
 import { getClearRefreshCookieOptions, getRefreshCookieOptions } from '../../src/services/auth.service.js';
-import { assertRequiredSecrets } from '../../src/config/env.js';
 import { ROLES } from '../../src/constants/roles.js';
 import { EVENT_STATUS } from '../../src/constants/statuses.js';
 import Category from '../../src/models/Category.js';
@@ -385,6 +392,198 @@ describe('Security Audit Priority 1 Hardening', () => {
       expect(redactSensitiveUrl('/verify-email?token=abc123&mode=web')).toBe(
         '/verify-email?token=[REDACTED]&mode=web'
       );
+    });
+  });
+
+  describe('Database Enforcement & Transactional Reset Email Delivery', () => {
+    it('enforces MongoDB Atlas eventify URI and rejects missing, local, or wrong database URIs', () => {
+      expect(() =>
+        assertRequiredDatabase({
+          isTest: false,
+          mongodbUri: ''
+        })
+      ).toThrow(/Missing required MONGODB_URI/i);
+
+      expect(() =>
+        assertRequiredDatabase({
+          isTest: false,
+          mongodbUri: 'mongodb://127.0.0.1:27017/eventify'
+        })
+      ).toThrow(/Local MongoDB fallback is disabled/i);
+
+      expect(() =>
+        assertRequiredDatabase({
+          isTest: false,
+          mongodbUri: 'mongodb+srv://user:pass@cluster0.example.mongodb.net/test'
+        })
+      ).toThrow(/must connect to the "eventify" database/i);
+
+      expect(() =>
+        assertRequiredDatabase({
+          isTest: false,
+          mongodbUri: 'mongodb+srv://user:pass@cluster0.example.mongodb.net/eventify?retryWrites=true'
+        })
+      ).not.toThrow();
+    });
+
+    it('resolves local and deployed reset URLs safely without trusting arbitrary origins', () => {
+      expect(
+        resolveClientBaseUrl({
+          requestOrigin: 'https://evil.attacker.example',
+          targetEnv: {
+            clientUrl: 'https://eventify.vercel.app/',
+            hasExplicitClientUrl: true,
+            corsOrigins: ['https://eventify.vercel.app']
+          }
+        })
+      ).toBe('https://eventify.vercel.app');
+
+      expect(
+        resolveClientBaseUrl({
+          requestOrigin: 'https://eventify-preview.vercel.app/',
+          targetEnv: {
+            clientUrl: 'http://localhost:5173',
+            hasExplicitClientUrl: false,
+            corsOrigins: ['http://localhost:5173', 'https://eventify-preview.vercel.app']
+          }
+        })
+      ).toBe('https://eventify-preview.vercel.app');
+    });
+
+    it('builds branded password reset email with Reset Password button and completes token reset flow', async () => {
+      const info = await sendPasswordResetEmail(
+        { name: 'Ada <Tester>', email: 'ada@example.com' },
+        'reset-token-xyz'
+      );
+      const parsed = JSON.parse(info.message);
+      expect(parsed.subject).toBe('Reset your Eventify password');
+      expect(parsed.html).toContain('Reset Password');
+      expect(parsed.html).toContain('Hi Ada &lt;Tester&gt;');
+      expect(parsed.html).toContain('/reset-password/reset-token-xyz');
+
+      const passwordHash = await bcrypt.hash('InitialPass!123', 10);
+      await User.create({
+        name: 'Reset Flow User',
+        email: 'resetflow@example.com',
+        passwordHash,
+        role: ROLES.CUSTOMER,
+        isEmailVerified: true
+      });
+
+      const sendMailSpy = jest.spyOn(getMailTransporter(), 'sendMail');
+      const forgotRes = await request(app)
+        .post('/api/auth/forgot-password')
+        .send({ email: 'resetflow@example.com' });
+      expect(forgotRes.status).toBe(200);
+      expect(sendMailSpy).toHaveBeenCalledTimes(1);
+
+      const sentPayload = sendMailSpy.mock.calls[0][0];
+      const match = sentPayload.text.match(/\/reset-password\/([^\s]+)/);
+      expect(match?.[1]).toBeTruthy();
+      sendMailSpy.mockRestore();
+
+      const resetRes = await request(app)
+        .post(`/api/auth/reset-password/${match[1]}`)
+        .send({ password: 'NewStrongPassword!789' });
+      expect(resetRes.status).toBe(200);
+
+      const reuseRes = await request(app)
+        .post(`/api/auth/reset-password/${match[1]}`)
+        .send({ password: 'AnotherPassword!789' });
+      expect(reuseRes.status).toBe(400);
+
+      const oldLogin = await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'resetflow@example.com', password: 'InitialPass!123' });
+      expect(oldLogin.status).toBe(401);
+
+      const newLogin = await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'resetflow@example.com', password: 'NewStrongPassword!789' });
+      expect(newLogin.status).toBe(200);
+    });
+
+    it('supports Resend delivery and rejects unconfigured strict non-test email sends honestly', async () => {
+      expect(
+        getEmailDeliveryConfig({
+          isTest: false,
+          resendApiKey: '',
+          smtpHost: '',
+          smtpService: '',
+          smtpUser: 'harsh@gmail.com',
+          smtpPass: 'app-password-16ch'
+        })
+      ).toEqual({
+        provider: 'smtp',
+        isConfigured: true,
+        smtpHost: 'smtp.gmail.com'
+      });
+
+      expect(
+        resolveEmailFromAddress('resend', {
+          hasExplicitEmailFrom: true,
+          emailFrom: 'Eventify <no-reply@eventify.local>',
+          smtpUser: ''
+        })
+      ).toBe('Eventify <onboarding@resend.dev>');
+
+      await expect(
+        sendEmail({
+          to: 'user@example.com',
+          subject: 'Reset your Eventify password',
+          html: '<p>Reset</p>',
+          text: 'Reset',
+          strict: true,
+          targetEnv: {
+            isTest: false,
+            resendApiKey: '',
+            smtpHost: '',
+            smtpService: '',
+            smtpUser: '',
+            smtpPass: '',
+            emailFrom: 'Eventify <no-reply@eventify.local>'
+          }
+        })
+      ).rejects.toMatchObject({ statusCode: 503 });
+
+      const originalFetch = global.fetch;
+      const fetchMock = jest.fn().mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ id: 're_email_123' })
+      });
+      global.fetch = fetchMock;
+
+      try {
+        const result = await sendEmail({
+          to: 'user@example.com',
+          subject: 'Reset your Eventify password',
+          html: '<p>Reset link</p>',
+          text: 'Reset link',
+          strict: true,
+          targetEnv: {
+            isTest: false,
+            resendApiKey: 're_live_mock_key',
+            smtpHost: '',
+            smtpService: '',
+            smtpUser: '',
+            smtpPass: '',
+            emailFrom: 'Eventify <no-reply@eventify.local>',
+            hasExplicitEmailFrom: false
+          }
+        });
+        expect(result).toEqual({ provider: 'resend', messageId: 're_email_123' });
+        expect(fetchMock).toHaveBeenCalledWith(
+          'https://api.resend.com/emails',
+          expect.objectContaining({
+            method: 'POST',
+            headers: expect.objectContaining({
+              Authorization: 'Bearer re_live_mock_key'
+            })
+          })
+        );
+      } finally {
+        global.fetch = originalFetch;
+      }
     });
   });
 });

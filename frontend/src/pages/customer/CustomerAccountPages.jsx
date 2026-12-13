@@ -10,6 +10,7 @@ import {
   Button,
   Card,
   EmptyState,
+  PasswordInput,
   Skeleton,
   statusBadgeTone
 } from '../../components/ui/Primitives';
@@ -387,22 +388,36 @@ export function AccountSettingsPage() {
       <Card className="p-6 space-y-4">
         <h2 className="font-semibold text-[#111827]">Change Password</h2>
         <form onSubmit={(e) => changePwdMutation.mutate(e)} className="space-y-3 max-w-md">
-          <input
-            required
-            type="password"
-            placeholder="Current Password"
-            value={passwords.currentPassword}
-            onChange={(e) => setPasswords({ ...passwords, currentPassword: e.target.value })}
-            className="w-full px-3.5 py-2 text-sm border border-[#E5E7EB] rounded-xl"
-          />
-          <input
-            required
-            type="password"
-            placeholder="New Strong Password"
-            value={passwords.newPassword}
-            onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
-            className="w-full px-3.5 py-2 text-sm border border-[#E5E7EB] rounded-xl"
-          />
+          <div>
+            <label htmlFor="settings-current-password" className="block text-xs font-medium text-[#111827] mb-1">
+              Current Password
+            </label>
+            <PasswordInput
+              id="settings-current-password"
+              required
+              autoComplete="current-password"
+              placeholder="Current Password"
+              showLabel="Show current characters"
+              hideLabel="Hide current characters"
+              value={passwords.currentPassword}
+              onChange={(e) => setPasswords({ ...passwords, currentPassword: e.target.value })}
+            />
+          </div>
+          <div>
+            <label htmlFor="settings-new-password" className="block text-xs font-medium text-[#111827] mb-1">
+              New Password
+            </label>
+            <PasswordInput
+              id="settings-new-password"
+              required
+              autoComplete="new-password"
+              placeholder="New Strong Password"
+              showLabel="Show new characters"
+              hideLabel="Hide new characters"
+              value={passwords.newPassword}
+              onChange={(e) => setPasswords({ ...passwords, newPassword: e.target.value })}
+            />
+          </div>
           <Button type="submit" loading={changePwdMutation.isPending}>
             Update Password
           </Button>

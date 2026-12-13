@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
-import { Loader2, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { Eye, EyeOff, Loader2, X } from 'lucide-react';
+import { forwardRef, useEffect, useState } from 'react';
 
 const BUTTON_VARIANTS = {
   primary: 'bg-[#6D4AFF] hover:bg-[#5B38F2] text-white shadow-sm',
@@ -342,3 +342,46 @@ export function Pagination({ meta, onPageChange }) {
     </div>
   );
 }
+
+export const PasswordInput = forwardRef(function PasswordInput(
+  {
+    className = '',
+    leftIcon: LeftIcon = null,
+    id,
+    showLabel = 'Show characters',
+    hideLabel = 'Hide characters',
+    ...props
+  },
+  ref
+) {
+  const [visible, setVisible] = useState(false);
+  const inputProps = { ...props };
+  delete inputProps.type;
+
+  return (
+    <div className="relative">
+      {LeftIcon && (
+        <LeftIcon
+          aria-hidden="true"
+          className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+        />
+      )}
+      <input
+        ref={ref}
+        id={id}
+        type={visible ? 'text' : 'password'}
+        className={`w-full ${LeftIcon ? 'pl-9' : 'pl-3.5'} pr-10 py-2.5 text-sm border border-[#E5E7EB] rounded-xl bg-white text-[#111827] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20 focus:border-[#6D4AFF]/40 transition-colors ${className}`}
+        {...inputProps}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((prev) => !prev)}
+        aria-label={visible ? hideLabel : showLabel}
+        aria-pressed={visible}
+        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#64748B] hover:text-[#111827] hover:bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/25 transition-colors"
+      >
+        {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+      </button>
+    </div>
+  );
+});

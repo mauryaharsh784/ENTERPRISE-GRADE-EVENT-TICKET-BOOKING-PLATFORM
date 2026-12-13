@@ -6,7 +6,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { authApi } from '../../api/services';
-import { Button, Card } from '../../components/ui/Primitives';
+import { Button, Card, PasswordInput } from '../../components/ui/Primitives';
 import { useAuth } from '../../context/AuthContext';
 import { getApiErrorMessage } from '../../utils/formatters';
 
@@ -151,16 +151,13 @@ export function LoginPage() {
               Forgot password?
             </Link>
           </div>
-          <div className="relative">
-            <Lock className="w-4 h-4 text-[#64748B] absolute left-3 top-3" />
-            <input
-              id="login-password"
-              type="password"
-              {...register('password')}
-              placeholder="••••••••"
-              className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
-            />
-          </div>
+          <PasswordInput
+            id="login-password"
+            leftIcon={Lock}
+            autoComplete="current-password"
+            {...register('password')}
+            placeholder="••••••••"
+          />
           {errors.password && <p className="text-xs text-[#DC2626] mt-1">{errors.password.message}</p>}
         </div>
 
@@ -260,16 +257,13 @@ export function RegisterPage() {
           <label htmlFor="reg-password" className="block text-xs font-medium text-[#111827] mb-1">
             Password
           </label>
-          <div className="relative">
-            <Lock className="w-4 h-4 text-[#64748B] absolute left-3 top-3" />
-            <input
-              id="reg-password"
-              type="password"
-              {...register('password')}
-              placeholder="Min 8 chars, upper, lower & number"
-              className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
-            />
-          </div>
+          <PasswordInput
+            id="reg-password"
+            leftIcon={Lock}
+            autoComplete="new-password"
+            {...register('password')}
+            placeholder="Min 8 chars, upper, lower & number"
+          />
           {errors.password && <p className="text-xs text-[#DC2626] mt-1">{errors.password.message}</p>}
         </div>
 
@@ -373,16 +367,13 @@ export function ResetPasswordPage() {
           <label htmlFor="reset-password" className="block text-xs font-medium text-[#111827] mb-1">
             New Password
           </label>
-          <div className="relative">
-            <Lock className="w-4 h-4 text-[#64748B] absolute left-3 top-3" />
-            <input
-              id="reset-password"
-              type="password"
-              {...register('password')}
-              placeholder="••••••••"
-              className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#E5E7EB] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4AFF]/20"
-            />
-          </div>
+          <PasswordInput
+            id="reset-password"
+            leftIcon={Lock}
+            autoComplete="new-password"
+            {...register('password')}
+            placeholder="••••••••"
+          />
           {errors.password && <p className="text-xs text-[#DC2626] mt-1">{errors.password.message}</p>}
         </div>
         <Button type="submit" loading={submitting} className="w-full">

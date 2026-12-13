@@ -6,6 +6,7 @@ import { ROLES, USER_STATUS } from '../constants/roles.js';
 import { ERROR_CODES } from '../constants/errorCodes.js';
 import { ApiError } from '../utils/ApiError.js';
 import { generateOpaqueToken, hashToken } from '../utils/crypto.js';
+import { getEmailDeliveryConfig } from '../config/mailer.js';
 import { sendPasswordResetEmail, sendVerificationEmail } from './email.service.js';
 
 const BCRYPT_ROUNDS = 10;
@@ -207,7 +208,15 @@ export async function resendVerificationEmail(userId) {
   return { sent: true };
 }
 
-export async function requestPasswordReset(email) {
+export async function requestPasswordReset(email, { requestOrigin = '' } = {}) {
+  if (!env.isTest && !getEmailDeliveryConfig().isConfigured) {
+    throw new ApiError(
+      503,
+      'Password reset email delivery is not configured yet. Configure RESEND_API_KEY or Gmail SMTP credentials on the server.',
+      ERROR_CODES.INTERNAL_ERROR
+    );
+  }
+
   const user = await User.findOne({ email: email.toLowerCase().trim() });
   if (!user) {
     return { sent: true };
@@ -216,7 +225,16 @@ export async function requestPasswordReset(email) {
   user.resetPasswordTokenHash = hashToken(rawToken);
   user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
   await user.save();
-  await sendPasswordResetEmail(user, rawToken);
+
+  try {
+    await sendPasswordResetEmail(user, rawToken, { requestOrigin });
+  } catch (err) {
+    user.resetPasswordTokenHash = null;
+    user.resetPasswordExpires = null;
+    await user.save();
+    throw err;
+  }
+
   return { sent: true };
 }
 

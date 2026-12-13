@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
-import { env } from '../config/env.js';
+import { assertRequiredDatabase, env } from '../config/env.js';
 import { ROLES } from '../constants/roles.js';
 import { EVENT_STATUS } from '../constants/statuses.js';
 import Category from '../models/Category.js';
@@ -10,7 +10,8 @@ import PlatformSetting from '../models/PlatformSetting.js';
 import User from '../models/User.js';
 
 async function seed() {
-  await connectDatabase(env.mongodbUri);
+  assertRequiredDatabase();
+  await connectDatabase(env.mongodbUri, { dbName: 'eventify' });
 
   const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@eventify.com').toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'ChangeMeAdmin!123';

@@ -16,7 +16,8 @@ export const env = {
   isProduction: process.env.NODE_ENV === 'production',
   isTest: process.env.NODE_ENV === 'test',
   port: Number.parseInt(process.env.PORT || '5000', 10),
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl: (process.env.CLIENT_URL || 'http://localhost:5173').trim().replace(/\/+$/, ''),
+  hasExplicitClientUrl: Boolean((process.env.CLIENT_URL || '').trim()),
   corsOrigins: (
     process.env.CORS_ORIGINS ||
     process.env.CLIENT_URL ||
@@ -25,8 +26,8 @@ export const env = {
     .split(',')
     .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean),
-  mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/eventify',
-  mongodbTestUri: process.env.MONGODB_TEST_URI || 'mongodb://127.0.0.1:27017/eventify_test',
+  mongodbUri: (process.env.MONGODB_URI || '').trim(),
+  mongodbTestUri: (process.env.MONGODB_TEST_URI || 'mongodb://127.0.0.1:27017/eventify_test').trim(),
   mongodbUseTransactions: process.env.MONGODB_USE_TRANSACTIONS || 'auto',
   jwtAccessSecret:
     process.env.JWT_ACCESS_SECRET ||
@@ -42,12 +43,15 @@ export const env = {
   razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
-  smtpHost: process.env.SMTP_HOST || '',
+  resendApiKey: (process.env.RESEND_API_KEY || '').trim(),
+  smtpService: (process.env.SMTP_SERVICE || '').trim(),
+  smtpHost: (process.env.SMTP_HOST || '').trim(),
   smtpPort: Number.parseInt(process.env.SMTP_PORT || '587', 10),
   smtpSecure: process.env.SMTP_SECURE === 'true',
-  smtpUser: process.env.SMTP_USER || '',
+  smtpUser: (process.env.SMTP_USER || '').trim(),
   smtpPass: process.env.SMTP_PASS || '',
-  emailFrom: process.env.EMAIL_FROM || 'Eventify <no-reply@eventify.local>',
+  emailFrom: (process.env.EMAIL_FROM || 'Eventify <no-reply@eventify.local>').trim(),
+  hasExplicitEmailFrom: Boolean((process.env.EMAIL_FROM || '').trim()),
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
   cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',
@@ -97,5 +101,46 @@ export function assertRequiredSecrets(targetEnv = env) {
         `Weak or placeholder secrets are forbidden in production (>= 32 chars required): ${weakOrPlaceholder.join(', ')}`
       );
     }
+  }
+}
+
+export function extractMongoDbName(uri = '') {
+  const normalized = String(uri || '').trim();
+  if (!normalized) return '';
+  try {
+    const parsed = new URL(
+      normalized.replace(/^mongodb\+srv:/i, 'https:').replace(/^mongodb:/i, 'http:')
+    );
+    return parsed.pathname.replace(/^\/+/, '').split('/')[0] || '';
+  } catch {
+    return '';
+  }
+}
+
+export function assertRequiredDatabase(targetEnv = env) {
+  if (targetEnv.isTest) return;
+
+  const uri = String(targetEnv.mongodbUri || '').trim();
+  if (!uri) {
+    throw new Error(
+      'Missing required MONGODB_URI in backend/.env. Local MongoDB fallback is disabled; configure MongoDB Atlas for the eventify database.'
+    );
+  }
+
+  if (
+    /^mongodb(?:\+srv)?:\/\/(?:[^/@]+@)?(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?(?:\/|\?|$)/i.test(
+      uri
+    )
+  ) {
+    throw new Error(
+      'Local MongoDB fallback is disabled for application runtime; MONGODB_URI must connect to MongoDB Atlas.'
+    );
+  }
+
+  const dbName = extractMongoDbName(uri);
+  if (dbName && dbName !== 'eventify') {
+    throw new Error(
+      `MONGODB_URI must connect to the "eventify" database rather than "${dbName}".`
+    );
   }
 }

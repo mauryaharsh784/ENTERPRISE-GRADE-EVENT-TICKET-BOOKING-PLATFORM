@@ -71,7 +71,9 @@ export const resendVerification = asyncHandler(async (req, res) => {
 });
 
 export const forgotPassword = asyncHandler(async (req, res) => {
-  await authService.requestPasswordReset(req.body.email);
+  await authService.requestPasswordReset(req.body.email, {
+    requestOrigin: req.get('origin') || ''
+  });
   return sendSuccess(res, {
     statusCode: 200,
     message: 'If an account exists for this email, password reset instructions have been sent.'
