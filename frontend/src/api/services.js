@@ -1,8 +1,9 @@
-import { apiClient } from './client';
+import { apiClient, refreshSession } from './client';
 
 export const authApi = {
   register: (payload) => apiClient.post('/auth/register', payload).then((r) => r.data),
   login: (payload) => apiClient.post('/auth/login', payload).then((r) => r.data),
+  refresh: () => refreshSession(),
   logout: () => apiClient.post('/auth/logout').then((r) => r.data),
   me: () => apiClient.get('/auth/me').then((r) => r.data),
   forgotPassword: (payload) => apiClient.post('/auth/forgot-password', payload).then((r) => r.data),

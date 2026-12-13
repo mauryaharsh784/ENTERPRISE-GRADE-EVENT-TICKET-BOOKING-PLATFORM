@@ -92,7 +92,8 @@ All endpoints return a uniform JSON envelope:
 
 ## 9. Authentication and Authorization
 - **Public Registration (`POST /api/auth/register`)**: Strictly assigns `role: "CUSTOMER"` regardless of client payload.
-- **Access & Refresh Tokens**: 15-minute JWT Access Token in `Authorization: Bearer` header + 7-day HTTP-only cookie Refresh Token rotated on `/api/auth/refresh` and hashed (`SHA-256`) in MongoDB alongside `tokenVersion`.
+- **Memory-Only Access Tokens & HttpOnly Refresh Cookies**: Short-lived (15-minute) JWT access tokens are kept strictly in JavaScript memory (never written to `localStorage` or `sessionStorage`) and sent via `Authorization: Bearer`. Refresh tokens live in 7-day `HttpOnly` cookies (`Path=/api/auth`, `SameSite=Lax` in local dev, `SameSite=None; Secure` in production), include unique `jti` identifiers, rotate on every `/api/auth/refresh`, and store `SHA-256` hashes alongside `tokenVersion` in MongoDB.
+- **Concurrency, Multi-Tab Sync & CSRF Protection**: Single-flight refresh deduplication shares one in-flight refresh promise per tab, Web Locks (`navigator.locks`) serialize cross-tab rotation, `BroadcastChannel` (`eventify_auth`) synchronizes login/logout/session invalidation across open tabs, and `requireTrustedCookieRequest` blocks untrusted `Origin`/`Referer`/`Sec-Fetch-Site` CSRF requests to `/api/auth/refresh` and `/api/auth/logout`.
 - **Role Escalation Controls**:
   - `ORGANIZER`: Customers submit an `OrganizerApplication`; an `ADMIN` approves it via `PATCH /api/admin/organizer-applications/:id`.
   - `ADMIN`: Provisioned exclusively via the secure seed script (`npm run seed`).
@@ -178,7 +179,7 @@ npm test
 npm run test:coverage
 ```
 **Observed Test Results**:
-- **9 / 9 suites passed, 57 / 57 tests passed** (`health`, `auth`, `categories`, `events`, `bookings`, `payments`, `tickets`, `platform`, `securityHardening`).
+- **9 / 9 suites passed, 61 / 61 tests passed** (`health`, `auth`, `categories`, `events`, `bookings`, `payments`, `tickets`, `platform`, `securityHardening`).
 - *Earlier baseline coverage (`jest --coverage` on 40 tests before Priority 1 & UI polish additions)*: `68.43%` Statements | `49.84%` Branches | `69.68%` Functions | `69.60%` Lines (`src/models` 98.88%, `src/validators` 95.65%, `pdf.service.js` 100%, `ticket.service.js` 82.69%).
 
 ### Frontend (Vitest + React Testing Library)
@@ -188,7 +189,7 @@ npm test
 npm run test:coverage
 ```
 **Observed Test Results**:
-- **9 / 9 test files passed, 32 / 32 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`, `uiPolishRegression`).
+- **10 / 10 test files passed, 37 / 37 tests passed** (`App`, `auth`, `events`, `booking`, `protectedAndAdmin`, `phase1Fixes`, `phase2Dashboard`, `phase3Polish`, `uiPolishRegression`, `tokenSecurity`).
 - **Dependency Security**:
   - `npm audit --omit=dev`: **0 production vulnerabilities** in both `backend/` (`bcrypt@^6.0.0`, `mongoose@^9.13.4`, `nodemailer@^10.6.6`, `zod@^4.6.7`, `multer@^2.5.0`) and `frontend/` (`zod@^4.6.7`, `@hookform/resolvers@^7.0.15`, `react-hook-form@^7.93.0`).
   - `frontend/` full `npm audit`: **0 vulnerabilities** across all production and dev dependencies (`vite@^7.3.8`, `@vitejs/plugin-react@^5.2.0`, `vitest@^5.1.2`, `jsdom@^31.2.0`).
@@ -205,12 +206,13 @@ To preview the light-theme UI locally after running `npm run seed`, start both s
 
 ## 16. Deployment Guide
 1. **MongoDB Atlas**: Provision an M0/M10 cluster (Atlas runs as a replica set natively, enabling multi-document ACID transactions automatically) and whitelist backend egress.
-2. **Backend (Render)**: Deploy using [render.yaml](render.yaml) with `rootDir: backend`, `buildCommand: npm ci`, `startCommand: npm start`, `healthCheckPath: /api/health`, and configure production environment secrets (`CORS_ORIGINS`, `MONGODB_URI`, `JWT_*`, `RAZORPAY_*`).
-3. **Frontend (Vercel)**: Deploy `frontend/` with build command `npm run build`, output directory `dist`, SPA routing via [frontend/vercel.json](frontend/vercel.json), and set `VITE_API_BASE_URL` + `VITE_RAZORPAY_KEY_ID`.
+2. **Backend (Render)**: Deploy using [render.yaml](render.yaml) with `rootDir: backend`, `buildCommand: npm ci`, `startCommand: npm start`, `healthCheckPath: /api/health`, `NODE_ENV=production`, and configure production environment secrets (`CORS_ORIGINS=https://your-app.vercel.app`, `MONGODB_URI`, `JWT_*`, `RAZORPAY_*`). Express enables `trust proxy: 1` and issues `HttpOnly; Secure; SameSite=None; Path=/api/auth` refresh cookies when `NODE_ENV=production`.
+3. **Frontend (Vercel)**: Deploy `frontend/` with build command `npm run build`, output directory `dist`, SPA routing via [frontend/vercel.json](frontend/vercel.json), and set `VITE_API_BASE_URL` (e.g. `https://eventify-backend.onrender.com/api`) + `VITE_RAZORPAY_KEY_ID`.
 
 ---
 
 ## 17. Known Limitations
+- **Cross-Site Cookie Restrictions (Safari ITP / Strict Tracking Prevention)**: Separate public-suffix domains (`*.vercel.app` -> `*.onrender.com`) rely on third-party `SameSite=None; Secure` cookies to restore sessions on reload. Browsers with strict third-party cookie blocking enabled (such as Safari ITP) may block cross-site cookies unless custom subdomains sharing the same root domain (e.g. `app.yourdomain.com` + `api.yourdomain.com`) or a Vercel `/api/*` rewrite proxy are configured.
 - Payment gateway order creation uses a deterministic test-mode fallback envelope when `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` are not configured with live Razorpay Test Mode dashboard keys; live Checkout modal opening requires real `rzp_test_...` keys.
 - Email delivery uses Nodemailer `jsonTransport` when SMTP credentials are omitted so local development and automated tests do not fail on missing mail servers.
 - Image uploads fall back to local `backend/uploads/` storage when Cloudinary credentials are not set (ephemeral on stateless PaaS hosts unless Cloudinary is configured).

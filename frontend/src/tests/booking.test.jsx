@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { AppRoutes } from '../App';
+import { clearAccessToken, setAccessToken } from '../api/client';
 import { authApi, bookingsApi, eventsApi } from '../api/services';
 import { renderWithProviders } from './testUtils';
 
@@ -30,7 +31,8 @@ vi.mock('../api/services', async () => {
 describe('Ticket Quantity Selection, Booking Workflow & Cancellation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.setItem('eventify_access_token', 'valid-token');
+    clearAccessToken();
+    setAccessToken('valid-token');
     authApi.me.mockResolvedValue({
       success: true,
       data: { user: { _id: 'u1', name: 'Rohan', email: 'rohan@test.com', role: 'CUSTOMER' } }

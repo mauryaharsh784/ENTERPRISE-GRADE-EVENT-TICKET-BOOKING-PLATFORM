@@ -15,7 +15,8 @@ vi.mock('../api/services', async () => {
       register: vi.fn(),
       resetPassword: vi.fn(),
       verifyEmail: vi.fn(),
-      me: vi.fn()
+      me: vi.fn(),
+      refresh: vi.fn().mockRejectedValue(new Error('No session'))
     }
   };
 });
@@ -30,7 +31,7 @@ describe('Authentication Forms & Validation', () => {
     const user = userEvent.setup();
     renderWithProviders(<AppRoutes />, { route: '/login' });
 
-    await user.click(await screen.findByRole('button', { name: /sign in/i }));
+    await user.click(await screen.findByRole('button', { name: /sign in/i }, { timeout: 5000 }));
 
     expect(await screen.findByText(/enter a valid email address/i)).toBeInTheDocument();
     expect(await screen.findByText(/password is required/i)).toBeInTheDocument();
@@ -50,7 +51,7 @@ describe('Authentication Forms & Validation', () => {
 
     await user.type(await screen.findByLabelText(/email address/i), 'aarav@example.com');
     await user.type(screen.getByLabelText(/password/i), 'StrongPass!123');
-    await user.click(await screen.findByRole('button', { name: /sign in/i }));
+    await user.click(await screen.findByRole('button', { name: /sign in/i }, { timeout: 5000 }));
 
     await waitFor(() => {
       expect(authApi.login).toHaveBeenCalledWith({

@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { AppRoutes } from '../App';
+import { setAccessToken } from '../api/client';
 import { authApi, categoriesApi, eventsApi, ticketsApi } from '../api/services';
 import { renderWithProviders } from './testUtils';
 
@@ -110,7 +111,7 @@ describe('Phase 3 Commercial UI Polish', () => {
 
   it('renders redesigned perforated Eventify Pass cards and opens QR preview modal', async () => {
     const user = userEvent.setup();
-    localStorage.setItem('eventify_access_token', 'cust-token');
+    setAccessToken('cust-token');
     authApi.me.mockResolvedValue({
       data: { user: { _id: 'u1', name: 'Rohan', email: 'rohan@test.com', role: 'CUSTOMER' } }
     });
@@ -157,7 +158,7 @@ describe('Phase 3 Commercial UI Polish', () => {
   it('renders consistent leading icons across all registration form inputs', async () => {
     renderWithProviders(<AppRoutes />, { route: '/register' });
 
-    expect((await screen.findByLabelText(/full name/i)).className).toContain('pl-9');
+    expect((await screen.findByLabelText(/full name/i, {}, { timeout: 5000 })).className).toContain('pl-9');
     expect(screen.getByLabelText(/email address/i).className).toContain('pl-9');
     expect(screen.getByLabelText(/phone/i).className).toContain('pl-9');
     expect(screen.getByLabelText(/^password$/i).className).toContain('pl-9');

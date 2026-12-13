@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
+import { clearAccessToken, setAccessToken } from '../api/client';
 import { adminApi, authApi } from '../api/services';
 import { Navbar } from '../components/layout/Navbar';
 import { EmptyState } from '../components/ui/Primitives';
@@ -12,7 +13,7 @@ vi.mock('../api/services', async () => {
   const actual = await vi.importActual('../api/services');
   return {
     ...actual,
-    authApi: { ...actual.authApi, me: vi.fn(), logout: vi.fn() },
+    authApi: { ...actual.authApi, me: vi.fn(), refresh: vi.fn().mockRejectedValue(new Error('Guest')), logout: vi.fn() },
     adminApi: {
       ...actual.adminApi,
       overview: vi.fn(),
@@ -24,12 +25,13 @@ vi.mock('../api/services', async () => {
 describe('Phase 2 Dashboard, Navbar & Responsive Table Improvements', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearAccessToken();
     localStorage.clear();
   });
 
   it('renders compact workspace switcher dropdown for Admin in Navbar', async () => {
     const user = userEvent.setup();
-    localStorage.setItem('eventify_access_token', 'admin-token');
+    setAccessToken('admin-token');
     authApi.me.mockResolvedValue({
       data: {
         user: {

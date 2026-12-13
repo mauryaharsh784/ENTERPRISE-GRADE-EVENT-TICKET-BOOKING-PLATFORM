@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, CheckCheck, Clock, Heart, ShieldCheck, UserCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { authApi, notificationsApi, usersApi, wishlistApi } from '../../api/services';
 import { EventCard } from '../../components/events/EventCard';
@@ -338,7 +338,8 @@ export function RecentlyViewedPage() {
 }
 
 export function AccountSettingsPage() {
-  const { user } = useAuth();
+  const { user, invalidateSession } = useAuth();
+  const navigate = useNavigate();
   const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '' });
 
   const changePwdMutation = useMutation({
@@ -347,8 +348,10 @@ export function AccountSettingsPage() {
       return authApi.changePassword(passwords);
     },
     onSuccess: () => {
-      toast.success('Password updated successfully');
+      toast.success('Password updated. Please sign in again.');
       setPasswords({ currentPassword: '', newPassword: '' });
+      invalidateSession();
+      navigate('/login', { replace: true });
     },
     onError: (err) => toast.error(getApiErrorMessage(err))
   });
