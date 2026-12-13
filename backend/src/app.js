@@ -44,12 +44,15 @@ export function createApp() {
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || env.corsOrigins.includes(origin)) {
+        const normalizedOrigin = origin ? origin.replace(/\/+$/, '') : '';
+        if (!origin || env.corsOrigins.includes(normalizedOrigin)) {
           return callback(null, true);
         }
         return callback(new ApiError(403, 'CORS origin not allowed', ERROR_CODES.FORBIDDEN));
       },
-      credentials: true
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
     })
   );
 

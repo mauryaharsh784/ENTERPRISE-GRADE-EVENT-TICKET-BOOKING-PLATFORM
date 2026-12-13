@@ -1,6 +1,10 @@
 import { Router } from 'express';
 import * as authController from '../controllers/auth.controller.js';
-import { authenticate, optionalAuthenticate } from '../middleware/auth.middleware.js';
+import {
+  authenticate,
+  optionalAuthenticate,
+  requireTrustedCookieRequest
+} from '../middleware/auth.middleware.js';
 import { authRateLimiter } from '../middleware/rateLimit.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import {
@@ -15,8 +19,8 @@ const router = Router();
 
 router.post('/register', authRateLimiter, validate(registerSchema), authController.register);
 router.post('/login', authRateLimiter, validate(loginSchema), authController.login);
-router.post('/refresh', authRateLimiter, authController.refresh);
-router.post('/logout', optionalAuthenticate, authController.logout);
+router.post('/refresh', authRateLimiter, requireTrustedCookieRequest, authController.refresh);
+router.post('/logout', requireTrustedCookieRequest, optionalAuthenticate, authController.logout);
 router.get('/verify-email/:token', authRateLimiter, authController.verifyEmail);
 router.post('/resend-verification', authRateLimiter, authenticate, authController.resendVerification);
 router.post(

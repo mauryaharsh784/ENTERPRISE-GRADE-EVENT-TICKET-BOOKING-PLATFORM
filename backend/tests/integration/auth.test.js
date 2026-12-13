@@ -158,6 +158,80 @@ describe('Authentication & Authorization API', () => {
         .set('Cookie', refreshRes.headers['set-cookie']);
       expect(postLogoutRefresh.status).toBe(401);
     });
+
+    it('detects refresh-token reuse, revokes active session, and clears refresh cookie', async () => {
+      const loginRes = await request(app).post('/api/auth/login').send({
+        email: validCustomer.email,
+        password: validCustomer.password
+      });
+      const initialCookies = loginRes.headers['set-cookie'];
+
+      const rotatedRes = await request(app).post('/api/auth/refresh').set('Cookie', initialCookies);
+      expect(rotatedRes.status).toBe(200);
+      const latestCookies = rotatedRes.headers['set-cookie'];
+
+      // Replaying stale refresh cookie triggers reuse detection & revokes session
+      const replayRes = await request(app).post('/api/auth/refresh').set('Cookie', initialCookies);
+      expect(replayRes.status).toBe(401);
+      expect(replayRes.headers['set-cookie']?.[0]).toMatch(/Expires=Thu, 01 Jan 1970/i);
+
+      // Even the newer refresh cookie and access token are now revoked via tokenVersion bump
+      const postRevokeRefresh = await request(app).post('/api/auth/refresh').set('Cookie', latestCookies);
+      expect(postRevokeRefresh.status).toBe(401);
+
+      const postRevokeMe = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${rotatedRes.body.data.accessToken}`);
+      expect(postRevokeMe.status).toBe(401);
+    });
+
+    it('rejects expired refresh token and clears refresh cookie', async () => {
+      const user = await User.findOne({ email: validCustomer.email });
+      const expiredRefresh = jwt.sign(
+        { sub: user._id.toString(), tokenVersion: user.tokenVersion },
+        env.jwtRefreshSecret,
+        { algorithm: 'HS256', expiresIn: '-10s' }
+      );
+
+      const res = await request(app)
+        .post('/api/auth/refresh')
+        .set('Cookie', [`eventify_refresh_token=${expiredRefresh}`]);
+
+      expect(res.status).toBe(401);
+      expect(res.headers['set-cookie']?.[0]).toMatch(/Expires=Thu, 01 Jan 1970/i);
+    });
+
+    it('blocks CSRF cross-site refresh and logout requests without disrupting trusted cross-origin calls', async () => {
+      const loginRes = await request(app).post('/api/auth/login').send({
+        email: validCustomer.email,
+        password: validCustomer.password
+      });
+      const cookies = loginRes.headers['set-cookie'];
+
+      const evilOriginRefresh = await request(app)
+        .post('/api/auth/refresh')
+        .set('Origin', 'https://attacker.example.com')
+        .set('Cookie', cookies);
+      expect(evilOriginRefresh.status).toBe(403);
+
+      const crossSiteFormLogout = await request(app)
+        .post('/api/auth/logout')
+        .set('Sec-Fetch-Site', 'cross-site')
+        .set('Content-Type', 'application/x-www-form-urlencoded')
+        .set('Cookie', cookies);
+      expect(crossSiteFormLogout.status).toBe(403);
+
+      // Legitimate cross-origin frontend request with trusted Origin & X-Requested-With still succeeds
+      const trustedRefresh = await request(app)
+        .post('/api/auth/refresh')
+        .set('Origin', 'http://localhost:5173')
+        .set('Sec-Fetch-Site', 'cross-site')
+        .set('X-Requested-With', 'XMLHttpRequest')
+        .set('Cookie', cookies);
+      expect(trustedRefresh.status).toBe(200);
+      expect(trustedRefresh.headers['access-control-allow-credentials']).toBe('true');
+      expect(trustedRefresh.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    });
   });
 
   describe('Password Management & Email Verification', () => {
@@ -203,14 +277,19 @@ describe('Authentication & Authorization API', () => {
       expect(orgRes.status).toBe(403);
     });
 
-    it('rejects suspended user even with valid JWT', async () => {
+    it('rejects suspended user even with valid JWT and during refresh', async () => {
       const regRes = await request(app).post('/api/auth/register').send(validCustomer);
+      const cookies = regRes.headers['set-cookie'];
       await User.findByIdAndUpdate(regRes.body.data.user._id, { status: USER_STATUS.SUSPENDED });
 
       const meRes = await request(app)
         .get('/api/auth/me')
         .set('Authorization', `Bearer ${regRes.body.data.accessToken}`);
       expect(meRes.status).toBe(403);
+
+      const refreshRes = await request(app).post('/api/auth/refresh').set('Cookie', cookies);
+      expect(refreshRes.status).toBe(403);
+      expect(refreshRes.headers['set-cookie']?.[0]).toMatch(/Expires=Thu, 01 Jan 1970/i);
     });
   });
 });

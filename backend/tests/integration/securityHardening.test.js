@@ -5,6 +5,8 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../../src/app.js';
+import { env } from '../../src/config/env.js';
+import { getClearRefreshCookieOptions, getRefreshCookieOptions } from '../../src/services/auth.service.js';
 import { assertRequiredSecrets } from '../../src/config/env.js';
 import { ROLES } from '../../src/constants/roles.js';
 import { EVENT_STATUS } from '../../src/constants/statuses.js';
@@ -296,6 +298,30 @@ describe('Security Audit Priority 1 Hardening', () => {
       expect(clearHeader).toMatch(/Path=\/api\/auth/i);
       expect(clearHeader).toMatch(/HttpOnly/i);
       expect(clearHeader).toMatch(/SameSite=Lax/i);
+    });
+
+    it('uses HttpOnly, Secure, SameSite=None, and /api/auth path attributes in production for cross-site cookies', () => {
+      const prevProd = env.isProduction;
+      env.isProduction = true;
+      try {
+        const setOpts = getRefreshCookieOptions();
+        const clearOpts = getClearRefreshCookieOptions();
+        expect(setOpts).toEqual({
+          httpOnly: true,
+          secure: true,
+          sameSite: 'none',
+          path: '/api/auth',
+          maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+        expect(clearOpts).toEqual({
+          httpOnly: true,
+          secure: true,
+          sameSite: 'none',
+          path: '/api/auth'
+        });
+      } finally {
+        env.isProduction = prevProd;
+      }
     });
 
     it('rejects unsigned alg:none JWT tokens under HS256 pinning', async () => {

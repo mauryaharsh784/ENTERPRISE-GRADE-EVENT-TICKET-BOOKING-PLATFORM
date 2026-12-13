@@ -63,3 +63,43 @@ export const optionalAuthenticate = asyncHandler(async (req, _res, next) => {
   }
   next();
 });
+
+export const requireTrustedCookieRequest = asyncHandler(async (req, _res, next) => {
+  const originHeader = req.headers.origin ? String(req.headers.origin).trim().replace(/\/+$/, '') : '';
+  const refererHeader = req.headers.referer ? String(req.headers.referer).trim() : '';
+  const fetchSite = req.headers['sec-fetch-site']
+    ? String(req.headers['sec-fetch-site']).toLowerCase()
+    : '';
+  const hasCustomHeader = Boolean(req.headers['x-requested-with']);
+  const isJsonContent = String(req.headers['content-type'] || '')
+    .toLowerCase()
+    .includes('application/json');
+
+  if (originHeader && !env.corsOrigins.includes(originHeader)) {
+    throw new ApiError(403, 'Untrusted origin for credentialed request', ERROR_CODES.FORBIDDEN);
+  }
+
+  if (!originHeader && refererHeader) {
+    let refererOrigin = '';
+    try {
+      refererOrigin = new URL(refererHeader).origin.replace(/\/+$/, '');
+    } catch {
+      throw new ApiError(403, 'Invalid referer header', ERROR_CODES.FORBIDDEN);
+    }
+    const hostHeader = req.get('host');
+    const sameHostReferer = hostHeader && refererOrigin === `${req.protocol}://${hostHeader}`;
+    if (!env.corsOrigins.includes(refererOrigin) && !sameHostReferer) {
+      throw new ApiError(403, 'Untrusted referer for credentialed request', ERROR_CODES.FORBIDDEN);
+    }
+  }
+
+  if (fetchSite === 'cross-site' && (!originHeader || (!hasCustomHeader && !isJsonContent))) {
+    throw new ApiError(
+      403,
+      'Cross-site credentialed request blocked by CSRF protection',
+      ERROR_CODES.FORBIDDEN
+    );
+  }
+
+  next();
+});

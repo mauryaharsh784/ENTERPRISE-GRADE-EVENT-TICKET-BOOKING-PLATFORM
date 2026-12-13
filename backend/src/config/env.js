@@ -23,7 +23,7 @@ export const env = {
     'http://localhost:5173,http://127.0.0.1:5173'
   )
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean),
   mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/eventify',
   mongodbTestUri: process.env.MONGODB_TEST_URI || 'mongodb://127.0.0.1:27017/eventify_test',

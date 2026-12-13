@@ -26,14 +26,19 @@ export const login = asyncHandler(async (req, res) => {
 
 export const refresh = asyncHandler(async (req, res) => {
   const rawToken = req.cookies?.[authService.REFRESH_COOKIE_NAME];
-  const { user, accessToken, refreshToken } = await authService.rotateRefreshToken(rawToken);
-  res.cookie(authService.REFRESH_COOKIE_NAME, refreshToken, authService.getRefreshCookieOptions());
+  try {
+    const { user, accessToken, refreshToken } = await authService.rotateRefreshToken(rawToken);
+    res.cookie(authService.REFRESH_COOKIE_NAME, refreshToken, authService.getRefreshCookieOptions());
 
-  return sendSuccess(res, {
-    statusCode: 200,
-    message: 'Session refreshed',
-    data: { user, accessToken }
-  });
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Session refreshed',
+      data: { user, accessToken }
+    });
+  } catch (err) {
+    res.clearCookie(authService.REFRESH_COOKIE_NAME, authService.getClearRefreshCookieOptions());
+    throw err;
+  }
 });
 
 export const logout = asyncHandler(async (req, res) => {

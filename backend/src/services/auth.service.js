@@ -32,16 +32,27 @@ function issueTokens(user) {
   const payload = {
     sub: user._id.toString(),
     role: user.role,
-    tokenVersion: user.tokenVersion
+    tokenVersion: user.tokenVersion,
+    jti: generateOpaqueToken(16)
   };
 
   const accessToken = jwt.sign(payload, env.jwtAccessSecret, {
+    algorithm: 'HS256',
     expiresIn: env.jwtAccessExpiresIn
   });
 
-  const refreshToken = jwt.sign({ sub: user._id.toString(), tokenVersion: user.tokenVersion }, env.jwtRefreshSecret, {
-    expiresIn: env.jwtRefreshExpiresIn
-  });
+  const refreshToken = jwt.sign(
+    {
+      sub: user._id.toString(),
+      tokenVersion: user.tokenVersion,
+      jti: generateOpaqueToken(16)
+    },
+    env.jwtRefreshSecret,
+    {
+      algorithm: 'HS256',
+      expiresIn: env.jwtRefreshExpiresIn
+    }
+  );
 
   return { accessToken, refreshToken };
 }
@@ -88,6 +99,8 @@ export async function loginUser({ email, password }) {
   }
 
   if (user.status === USER_STATUS.SUSPENDED) {
+    user.refreshTokenHash = null;
+    await user.save();
     throw new ApiError(403, 'Your account has been suspended', ERROR_CODES.FORBIDDEN);
   }
 
@@ -125,6 +138,8 @@ export async function rotateRefreshToken(rawRefreshToken) {
   }
 
   if (user.status === USER_STATUS.SUSPENDED) {
+    user.refreshTokenHash = null;
+    await user.save();
     throw new ApiError(403, 'Your account has been suspended', ERROR_CODES.FORBIDDEN);
   }
 
